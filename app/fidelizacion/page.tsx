@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PhoneCardPreview from '@/components/landing/PhoneCardPreview'
+import { ProductSelector, PhonePointsPreview, productAnimationCss, pointsSteps, pointsFeatures, pointsFaqs, type Product } from '@/components/landing/PointsLanding'
 import RoiCalculator from '@/components/roi/RoiCalculator'
 
 const features = [
@@ -117,6 +118,28 @@ const faqs = [
 export default function FidelizacionLanding() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [svcOpen, setSvcOpen] = useState(false)
+  // Dos productos en el mismo home: sellos (el de siempre) y puntos por compra. /#puntos abre directo el de puntos.
+  // `selected` responde al instante (la pastilla del selector y el fondo); `product` es lo que muestra el contenido
+  // y cambia un instante después, cuando terminó de salir el contenido anterior.
+  const [selected, setSelected] = useState<Product>('sellos')
+  const [product, setProduct] = useState<Product>('sellos')
+  const [fading, setFading] = useState(false)
+  const swapTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isPuntos = product === 'puntos'
+  useEffect(() => {
+    if (window.location.hash === '#puntos') { setSelected('puntos'); setProduct('puntos') }
+    return () => { if (swapTimer.current) clearTimeout(swapTimer.current) }
+  }, [])
+  function chooseProduct(p: Product) {
+    if (p === selected) return
+    setSelected(p)
+    setFading(true)
+    setOpenFaq(null)
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + (p === 'puntos' ? '#puntos' : ''))
+    if (swapTimer.current) clearTimeout(swapTimer.current)
+    swapTimer.current = setTimeout(() => { setProduct(p); setFading(false) }, 240)
+  }
+  const faqList = isPuntos ? pointsFaqs : faqs
 
   return (
     <div className="font-sans text-zinc-900 bg-white">
@@ -125,12 +148,12 @@ export default function FidelizacionLanding() {
       <nav className="fixed top-0 inset-x-0 z-50 border-b" style={{ background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(20px)', borderColor: 'rgba(24,24,27,0.08)' }}>
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="font-extrabold text-lg tracking-tight text-zinc-900">
-            calificar <span className="text-violet-600">fidelización</span>
+            calificar <span className="text-violet-600">{isPuntos ? 'puntos' : 'fidelización'}</span>
           </Link>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-600">
             <a href="#como-funciona" className="hover:text-zinc-900 transition-colors">Cómo funciona</a>
             <a href="#funcionalidades" className="hover:text-zinc-900 transition-colors">Funcionalidades</a>
-            <a href="#precios" className="hover:text-zinc-900 transition-colors">Precios</a>
+            {!isPuntos && <a href="#precios" className="hover:text-zinc-900 transition-colors">Precios</a>}
           </div>
           <div className="flex items-center gap-3">
             {/* Servicios: todo lo que ofrece Calificar */}
@@ -173,7 +196,7 @@ export default function FidelizacionLanding() {
               Ingresar
             </Link>
             <Link
-              href="/fidelizacion/onboarding"
+              href={isPuntos ? "/fidelizacion/onboarding/puntos" : "/fidelizacion/onboarding"}
               className="bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
             >
               Empezar gratis
@@ -183,27 +206,43 @@ export default function FidelizacionLanding() {
       </nav>
 
       {/* HERO */}
-      <section className="min-h-[100dvh] flex items-center pt-16" style={{ background: 'linear-gradient(180deg, #F3EEFF 0%, #FFFFFF 100%)' }}>
-        <div className="max-w-7xl mx-auto px-6 py-12 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <div>
-            <Link
-              href="/fidelizacion/salones-de-belleza"
-              className="inline-flex items-center gap-2 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-semibold text-xs px-3 py-1.5 rounded-full mb-5 transition-colors"
-            >
-              ✂️ ¿Tenés un salón de belleza? Mirá la versión para vos →
-            </Link>
-            <p className="text-violet-600 font-semibold text-sm uppercase tracking-widest mb-4">Programa de fidelidad digital</p>
+      <section className="relative overflow-hidden flex items-start pt-16">
+        <style>{productAnimationCss}</style>
+        {/* Fondo: el lila de sellos queda abajo y el verde de puntos se expande encima desde el selector (y se recoge al volver) */}
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: 'linear-gradient(180deg, #F3EEFF 0%, #FFFFFF 100%)' }} />
+        <div
+          aria-hidden="true"
+          className="hero-bg-layer absolute inset-0"
+          style={{
+            background: 'linear-gradient(180deg, #DDF5EB 0%, #FFFFFF 100%)',
+            opacity: selected === 'puntos' ? 1 : 0,
+          }}
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-6 pb-6 lg:pt-8 lg:pb-8 grid grid-cols-1 lg:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-8 lg:gap-y-10 items-center">
+          <ProductSelector value={selected} onChange={chooseProduct} />
+          <div key={`txt-${product}`} className={`product-in hero-swap ${fading ? 'is-fading' : ''}`}>
+            {!isPuntos && (
+              <Link
+                href="/fidelizacion/salones-de-belleza"
+                className="inline-flex items-center gap-2 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-semibold text-xs px-3 py-1.5 rounded-full mb-5 transition-colors"
+              >
+                ✂️ ¿Tenés un salón de belleza? Mirá la versión para vos →
+              </Link>
+            )}
+            <p className="text-violet-600 font-semibold text-sm uppercase tracking-widest mb-4">{isPuntos ? 'Puntos por compra' : 'Programa de fidelidad digital'}</p>
             <h1 className="text-5xl md:text-6xl font-extrabold leading-[1.05] tracking-tight mb-6">
-              Tus clientes vuelven.
+              {isPuntos ? 'Cada compra suma.' : 'Tus clientes vuelven.'}
               <br />
-              <span className="text-violet-600">Siempre.</span>
+              <span className="text-violet-600">{isPuntos ? 'Cada cliente vuelve.' : 'Siempre.'}</span>
             </h1>
             <p className="text-zinc-600 text-lg leading-relaxed mb-8 max-w-md">
-              Reemplazá las tarjetitas de papel con una tarjeta digital en Google Wallet. QR, notificaciones y premios automáticos.
+              {isPuntos
+                ? 'Para minimercados, despensas y kioscos: cada peso que gastan suma puntos que se usan como descuento en su próxima compra. Sin posnet: buscás al cliente por DNI y cobrás con el descuento aplicado.'
+                : 'Reemplazá las tarjetitas de papel con una tarjeta digital en Google Wallet. QR, notificaciones y premios automáticos.'}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
-                href="/fidelizacion/onboarding"
+                href={isPuntos ? "/fidelizacion/onboarding/puntos" : "/fidelizacion/onboarding"}
                 className="bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-2xl text-base transition-colors text-center shadow-lg shadow-violet-300/60"
               >
                 Empezar 5 días gratis
@@ -219,7 +258,7 @@ export default function FidelizacionLanding() {
           </div>
 
           {/* iPhone 15 Pro mockup (pantalla full-screen) */}
-          <div className="relative mx-auto lg:ml-auto w-72 sm:w-[320px] h-[640px] flex items-center justify-center mt-12 lg:mt-0">
+          <div key={`phone-${product}`} className={`product-in hero-swap ${fading ? 'is-fading' : ''} relative mx-auto lg:ml-auto w-72 sm:w-[320px] h-[640px] flex items-center justify-center mt-12 lg:mt-0`}>
 
             {/* Glow violeta de fondo detrás del teléfono */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[500px] bg-violet-400/40 blur-[100px] rounded-full -z-10 pointer-events-none" />
@@ -257,7 +296,7 @@ export default function FidelizacionLanding() {
                     </div>
                   </div>
 
-                  <PhoneCardPreview />
+                  {isPuntos ? <PhonePointsPreview /> : <PhoneCardPreview />}
 
                   {/* Barra de inicio iOS */}
                   <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-[4px] bg-white/40 rounded-full z-20" />
@@ -273,8 +312,8 @@ export default function FidelizacionLanding() {
 
             {/* Popups flotantes externos */}
             <div className="max-sm:hidden absolute sm:-left-24 top-[440px] bg-violet-600 rounded-2xl p-4 shadow-[0_20px_40px_rgba(76,29,149,0.35)] border border-violet-400/50 flex flex-col z-50 transform -rotate-3 hover:scale-105 transition-transform">
-              <span className="text-[10px] text-violet-200 font-bold uppercase tracking-wider">Sellos sumados</span>
-              <span className="text-3xl font-black text-white leading-none mt-1">847</span>
+              <span className="text-[10px] text-violet-200 font-bold uppercase tracking-wider">{isPuntos ? 'Puntos sumados' : 'Sellos sumados'}</span>
+              <span className="text-3xl font-black text-white leading-none mt-1">{isPuntos ? '41.200' : '847'}</span>
             </div>
 
             <div className="max-sm:hidden absolute sm:-right-24 top-[330px] bg-white rounded-2xl p-4 shadow-[0_20px_40px_rgba(76,29,149,0.25)] border border-zinc-200 flex flex-col z-50 transform rotate-3 hover:scale-105 transition-transform">
@@ -287,7 +326,7 @@ export default function FidelizacionLanding() {
       </section>
 
       {/* SOCIAL PROOF */}
-      <div className="border-y py-8" style={{ borderColor: 'rgba(24,24,27,0.07)', background: '#FAFAFA' }}>
+      <div className={`border-y py-8 ${isPuntos ? 'hidden' : ''}`} style={{ borderColor: 'rgba(24,24,27,0.07)', background: '#FAFAFA' }}>
         <div className="max-w-6xl mx-auto px-6">
           <p className="text-center text-zinc-500 text-sm font-medium mb-6">Negocios que ya usan Calificar fidelización</p>
           <div className="flex flex-wrap justify-center gap-8 text-zinc-500 font-semibold text-sm">
@@ -306,7 +345,7 @@ export default function FidelizacionLanding() {
             <p className="text-zinc-600 text-lg max-w-xl mx-auto">Sin instalar nada. Sin contratos. Sin papel.</p>
           </div>
           <div className="grid md:grid-cols-4 gap-8">
-            {steps.map((s) => (
+            {(isPuntos ? pointsSteps : steps).map((s) => (
               <div key={s.num} className="relative">
                 <div className="w-12 h-12 bg-violet-600 text-white font-extrabold rounded-2xl flex items-center justify-center text-sm mb-4">
                   {s.num}
@@ -329,7 +368,7 @@ export default function FidelizacionLanding() {
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {features.map((f) => (
+            {(isPuntos ? pointsFeatures : features).map((f) => (
               <div key={f.title} className="rounded-2xl p-6 hover:-translate-y-1 transition-all duration-200" style={{ background: '#FFFFFF', border: '1px solid #E9E3F8', boxShadow: '0 1px 3px rgba(76,29,149,0.06)' }}>
                 <div className="text-3xl mb-4">{f.icon}</div>
                 <h3 className="font-bold text-lg mb-2 text-zinc-900">{f.title}</h3>
@@ -341,7 +380,7 @@ export default function FidelizacionLanding() {
       </section>
 
       {/* CALCULADORA */}
-      <section id="calculadora" className="py-24 px-6 bg-white">
+      <section id="calculadora" className={`py-24 px-6 bg-white ${isPuntos ? 'hidden' : ''}`}>
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <p className="text-violet-600 font-semibold text-sm uppercase tracking-widest mb-3">Calculadora</p>
@@ -353,7 +392,7 @@ export default function FidelizacionLanding() {
       </section>
 
       {/* DELIVERY / DARK KITCHEN */}
-      <section id="delivery" className="py-24 px-6 bg-white">
+      <section id="delivery" className={`py-24 px-6 bg-white ${isPuntos ? 'hidden' : ''}`}>
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <p className="text-violet-600 font-semibold text-sm uppercase tracking-widest mb-3">Delivery y dark kitchens</p>
@@ -382,7 +421,7 @@ export default function FidelizacionLanding() {
       </section>
 
       {/* PRECIOS */}
-      <section id="precios" className="py-24" style={{ background: '#FAF7FF' }}>
+      <section id="precios" className={`py-24 ${isPuntos ? 'hidden' : ''}`} style={{ background: '#FAF7FF' }}>
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-10">
             <h2 className="text-4xl font-extrabold tracking-tight text-zinc-900 mb-3">Precios simples</h2>
@@ -471,7 +510,7 @@ export default function FidelizacionLanding() {
         <div className="max-w-3xl mx-auto px-6">
           <h2 className="text-4xl font-extrabold tracking-tight text-center mb-12 text-zinc-900">Preguntas frecuentes</h2>
           <div className="space-y-3">
-            {faqs.map((f, i) => (
+            {faqList.map((f, i) => (
               <div key={i} className="rounded-2xl overflow-hidden bg-white" style={{ border: '1px solid #E4E4E7' }}>
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
@@ -501,10 +540,10 @@ export default function FidelizacionLanding() {
             5 días de prueba. Sin tarjeta de crédito.
           </p>
           <Link
-            href="/fidelizacion/onboarding"
+            href={isPuntos ? "/fidelizacion/onboarding/puntos" : "/fidelizacion/onboarding"}
             className="inline-block bg-white hover:bg-violet-50 text-violet-700 font-bold px-10 py-4 rounded-2xl text-base transition-colors shadow-lg shadow-violet-900/30"
           >
-            Crear mi tarjeta gratis
+            {isPuntos ? 'Probar Calificar Puntos' : 'Crear mi tarjeta gratis'}
           </Link>
         </div>
       </section>

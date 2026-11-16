@@ -5,7 +5,7 @@ import {
   House, Lightning, IdentificationCard, UsersThree, Tag, Bell, MapPin,
   Cake, ArrowCounterClockwise, ChartBar, Star, ShareNetwork,
   CirclesThree, GitBranch, Globe, Printer, Gear, Question,
-  Rocket, Motorcycle, MagnifyingGlass, Calculator, IdentificationBadge, QrCode, Sun, Moon, PencilSimple,
+  Rocket, Motorcycle, Coins, MagnifyingGlass, Calculator, IdentificationBadge, QrCode, Sun, Moon, PencilSimple,
 } from '@phosphor-icons/react'
 import { createClient as createSupabaseClient } from '@/lib/supabase/client'
 import type { ViewType } from '@/types/dashboard'
@@ -41,16 +41,22 @@ interface SidebarProps {
   onShowWhatsNew?: () => void
   /** Tipo de local: solo cambia cómo se llama la sección de links a distancia */
   venueType?: string | null
+  /** 'points' = programa de puntos por compra (menú propio); cualquier otro valor = sellos */
+  programType?: string | null
 }
 
 /** Lo que ve un miembro del equipo */
-const STAFF_NAV: ViewType[] = ['hoy', 'sello-rapido', 'clientes', 'cupones']
+const STAFF_NAV: ViewType[] = ['hoy', 'sello-rapido', 'puntos', 'clientes', 'cupones']
+
+/** Un programa de puntos por compra tiene su propio menú: nada de sellos, tarjeta de sellos ni cupones de sellos */
+export const POINTS_NAV: ViewType[] = ['puntos', 'clientes', 'push', 'cumple', 'equipo']
 
 const NAV_ITEMS: { id: ViewType; label: string; Icon: React.ElementType }[] = [
   { id: 'hoy',          label: 'Hoy',                    Icon: House },
   { id: 'sello-rapido', label: 'Sello rápido',           Icon: Lightning },
   { id: 'tarjeta',      label: 'Tarjeta',                Icon: IdentificationCard },
   { id: 'delivery',     label: 'Delivery / Dark kitchen', Icon: Motorcycle },
+  { id: 'puntos',       label: 'Puntos por compra',      Icon: Coins },
   { id: 'clientes',     label: 'Clientes',               Icon: UsersThree },
   { id: 'cupones',      label: 'Cupones',                Icon: Tag },
   { id: 'push',         label: 'Avisos push',            Icon: Bell },
@@ -89,6 +95,7 @@ export default function Sidebar({
   role = 'owner',
   onShowWhatsNew,
   venueType = null,
+  programType = null,
 }: SidebarProps) {
   const [settingsOpen, setSettingsOpen] = useState(active === 'perfil' || active === 'plan')
   const [branchOpen, setBranchOpen] = useState(false)
@@ -203,6 +210,7 @@ export default function Sidebar({
         <nav className="flex-1 px-3 space-y-0.5 pb-2">
           {NAV_ITEMS
             .filter(item => role === 'owner' || STAFF_NAV.includes(item.id))
+            .filter(item => programType === 'points' ? POINTS_NAV.includes(item.id) : item.id !== 'puntos')
             .map(item => item.id === 'delivery' ? { ...item, label: deliveryNavLabel(venueType) } : item)
             .map(item => {
             const isActive = active === item.id

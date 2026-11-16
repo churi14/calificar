@@ -20,6 +20,7 @@ import RenameBranchModal from '@/components/dashboard/ui/RenameBranchModal'
 import ViewHoy              from '@/components/dashboard/views/ViewHoy'
 import ViewSelloRapido      from '@/components/dashboard/views/ViewSelloRapido'
 import ViewDelivery         from '@/components/dashboard/views/ViewDelivery'
+import ViewPuntos           from '@/components/dashboard/views/ViewPuntos'
 import ViewTarjeta          from '@/components/dashboard/views/ViewTarjeta'
 import ViewClientes         from '@/components/dashboard/views/ViewClientes'
 import ViewCupones          from '@/components/dashboard/views/ViewCupones'
@@ -327,6 +328,15 @@ export default function NegocioDashboard() {
 
   // ── Derived ───────────────────────────────────────────────────────────────
   const program = programs.find(p => p.id === selectedProgram)
+  const isPointsProgram = program?.type === 'points'
+
+  // Cada tipo de programa tiene sus propias pantallas: si quedó abierta una que no le corresponde, se pasa a la que sí
+  useEffect(() => {
+    if (!program) return
+    const salesOnly: ViewType[] = ['hoy', 'sello-rapido', 'tarjeta', 'delivery', 'cupones', 'proximidad', 'reactivacion', 'insights', 'reseñas', 'referencias', 'ruleta', 'metricas', 'calculadora', 'imprimir']
+    if (isPointsProgram && salesOnly.includes(activeNav)) setActiveNav('puntos')
+    if (!isPointsProgram && activeNav === 'puntos') setActiveNav('hoy')
+  }, [program?.id, isPointsProgram]) // eslint-disable-line react-hooks/exhaustive-deps
   const branchOptions = [
     { id: 'main', label: program?.main_branch_name?.trim() || 'Principal' },
     ...branches.map(b => ({ id: b.id, label: b.name })),
@@ -416,6 +426,7 @@ export default function NegocioDashboard() {
         role={program?.role ?? 'owner'}
         onShowWhatsNew={() => setShowWhatsNew(true)}
         venueType={program?.venue_type ?? null}
+        programType={program?.type ?? null}
       />
 
       {/* Cambiar nombre de una sucursal */}
@@ -550,6 +561,15 @@ export default function NegocioDashboard() {
             canConfigure={(program?.role ?? 'owner') === 'owner'}
           />
         )}
+        {activeNav === 'puntos' && selectedProgram && (
+          <ViewPuntos
+            selectedProgram={selectedProgram}
+            accessToken={accessToken}
+            branchId={selectedBranch}
+            branchLabel={branches.length > 0 ? currentBranchLabel : undefined}
+            canConfigure={(program?.role ?? 'owner') === 'owner'}
+          />
+        )}
         {activeNav === 'tarjeta' && (
           <ViewTarjeta program={program} selectedProgram={selectedProgram}
             onLogoUploaded={handleLogoUploaded} accessToken={accessToken}
@@ -635,7 +655,9 @@ export default function NegocioDashboard() {
           <ViewPerfil program={program} selectedProgram={selectedProgram}
             businessName={businessName} onSaved={(name: string) => setBusinessName(name)}
             accessToken={accessToken} venueType={program?.venue_type ?? null}
-            onVenueSaved={v => setPrograms(ps => ps.map(p => p.id === selectedProgram ? { ...p, venue_type: v } : p))} />
+            onVenueSaved={v => setPrograms(ps => ps.map(p => p.id === selectedProgram ? { ...p, venue_type: v } : p))}
+            programType={program?.type ?? null}
+            onProgramTypeSaved={t => { setPrograms(ps => ps.map(p => p.id === selectedProgram ? { ...p, type: t } : p)); setActiveNav(t === 'points' ? 'puntos' : 'hoy') }} />
         )}
         {activeNav === 'plan' && (
           <ViewPlan onNav={(id) => setActiveNav(id as ViewType)}

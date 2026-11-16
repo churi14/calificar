@@ -15,6 +15,9 @@ interface ViewPerfilProps {
   /** Tipo de local actual (null = sin elegir) y aviso al padre cuando cambia */
   venueType?: string | null
   onVenueSaved?: (v: VenueType) => void
+  /** Tipo de programa: 'stamps' (sellos) o 'points' (puntos por compra) */
+  programType?: string | null
+  onProgramTypeSaved?: (t: 'stamps' | 'points') => void
 }
 
 // ── componente ────────────────────────────────────────────────────────────────
@@ -26,7 +29,36 @@ export default function ViewPerfil({
   accessToken,
   venueType = null,
   onVenueSaved,
+  programType = null,
+  onProgramTypeSaved,
 }: ViewPerfilProps) {
+  const [progSaving, setProgSaving] = useState(false)
+  const [progError, setProgError]   = useState('')
+  const currentProgType: 'stamps' | 'points' = programType === 'points' ? 'points' : 'stamps'
+
+  async function saveProgramType(t: 'stamps' | 'points') {
+    if (!selectedProgram || t === currentProgType) return
+    const ok = window.confirm(
+      t === 'points'
+        ? 'Vas a pasar a un programa de PUNTOS POR COMPRA. Se ocultan las secciones de sellos (sello rápido, tarjeta de sellos, cupones). Tus clientes y su historial no se borran. ¿Seguimos?'
+        : 'Vas a volver a un programa de SELLOS. Se ocultan las secciones de puntos. Los puntos acumulados no se borran. ¿Seguimos?'
+    )
+    if (!ok) return
+    setProgSaving(true); setProgError('')
+    try {
+      const res = await fetch('/api/fidelizacion/update-business', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+        body: JSON.stringify({ program_id: selectedProgram, program_type: t }),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok) setProgError(d.error ?? 'No se pudo guardar')
+      else onProgramTypeSaved?.(t)
+    } catch {
+      setProgError('Error de red. Intentá de nuevo.')
+    }
+    setProgSaving(false)
+  }
   const [venueSaving, setVenueSaving] = useState(false)
   const [venueError, setVenueError]   = useState('')
   const [name, setName]                       = useState(businessName)
@@ -158,6 +190,37 @@ export default function ViewPerfil({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Tipo de programa: sellos o puntos por compra (no conviven) */}
+      <div className="bg-white dark:bg-gray-900 border border-zinc-100 dark:border-gray-800 rounded-2xl p-6 mb-4">
+        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-gray-500 mb-1">TIPO DE PROGRAMA</p>
+        <p className="text-xs text-zinc-400 dark:text-gray-500 mb-3">
+          Cómo fidelizás a tus clientes. Son dos programas distintos: cada uno muestra solo sus propias secciones.
+        </p>
+        <div className="space-y-2">
+          {([
+            ['stamps', 'Sellos', 'El cliente suma sellos por visita y canjea un premio. Ej: café, peluquería, heladería.'],
+            ['points', 'Puntos por compra', 'Cada $ gastado suma puntos que valen descuento en pesos, buscando al cliente por DNI. Ej: minimercado, despensa, kiosco.'],
+          ] as const).map(([id, label, hint]) => {
+            const on = currentProgType === id
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => saveProgramType(id)}
+                disabled={progSaving}
+                aria-pressed={on}
+                className="w-full text-left rounded-xl border px-4 py-3 transition-colors disabled:opacity-60"
+                style={{ borderColor: on ? color : '#E4E4E7', background: on ? `${color}10` : undefined }}
+              >
+                <p className="text-sm font-semibold text-zinc-900 dark:text-white">{on ? '● ' : '○ '}{label}</p>
+                <p className="text-xs text-zinc-400 dark:text-gray-500 mt-0.5">{hint}</p>
+              </button>
+            )
+          })}
+        </div>
+        {progError && <p className="text-xs text-red-500 mt-2">{progError}</p>}
       </div>
 
       {/* Tipo de local */}

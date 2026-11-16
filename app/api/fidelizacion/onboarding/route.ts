@@ -90,9 +90,12 @@ export async function POST(req: NextRequest) {
       rewardDescription,
       milestones = [],
       primaryColor = '#7C3AED',
+      programType,
+      points,
     } = await req.json()
+    const isPoints = programType === 'points'
 
-    if (!businessName || !rewardDescription) {
+    if (!businessName || (!isPoints && !rewardDescription)) {
       return NextResponse.json({ error: 'businessName y rewardDescription son requeridos' }, { status: 400 })
     }
 
@@ -163,18 +166,29 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Crear programa de fidelidad ──────────────────────────────────────────
+    // Puntos por compra: reglas elegidas en el alta (enteros positivos; si falta algo, quedan los valores de siempre)
+    const posInt = (v: unknown, d: number) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : d }
+    const pointsFields = isPoints ? {
+      points_enabled: true,
+      points_spend_step: posInt(points?.spendStep, 1000),
+      points_per_step: posInt(points?.pointsPerStep, 10),
+      points_redeem_points: posInt(points?.redeemPoints, 100),
+      points_redeem_value: posInt(points?.redeemValue, 500),
+    } : {}
+
     const { data: program, error: progErr } = await adminSupabase
       .from('loyalty_programs')
       .insert({
         business_id: businessId,
-        name: `Tarjeta de Sellos — ${businessName}`,
-        type: 'stamps',
+        name: isPoints ? `Puntos por compra — ${businessName}` : `Tarjeta de Sellos — ${businessName}`,
+        type: isPoints ? 'points' : 'stamps',
         stamps_goal: stampsGoal,
-        reward_description: rewardDescription,
+        reward_description: isPoints ? 'Descuento por puntos acumulados' : rewardDescription,
         color_primary: primaryColor,
         color_secondary: '#FFFFFF',
-        milestones,
+        milestones: isPoints ? [] : milestones,
         active: true,
+        ...pointsFields,
       })
       .select()
       .single()
@@ -182,6 +196,9 @@ export async function POST(req: NextRequest) {
     if (progErr || !program) {
       return NextResponse.json({ error: progErr?.message ?? 'Error creando programa' }, { status: 500 })
     }
+
+    // Los negocios de puntos no usan tarjeta de Google Wallet
+    if (isPoints) return NextResponse.json({ ok: true, business_id: businessId, program })
 
     // ── Crear clase en Google Wallet ─────────────────────────────────────────
     // Sin esto, cualquier tarjeta falla con "Ocurrió un error" al agregar a Wallet

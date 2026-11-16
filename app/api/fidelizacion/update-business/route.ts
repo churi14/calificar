@@ -16,13 +16,24 @@ const supabase = createClient(
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { program_id, whatsapp_number, business_name, venue_type } = body
+    const { program_id, whatsapp_number, business_name, venue_type, program_type } = body
 
     if (!program_id) return NextResponse.json({ error: 'program_id requerido' }, { status: 400 })
 
     // Verificar que el usuario es dueño
     const owner = await verifyProgramOwner(req, program_id)
     if (!owner) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+    // Tipo de programa: sellos o puntos por compra. No borra nada: solo cambia qué secciones se muestran.
+    if (program_type !== undefined) {
+      if (program_type !== 'stamps' && program_type !== 'points') {
+        return NextResponse.json({ error: 'Tipo de programa inválido' }, { status: 400 })
+      }
+      const { error: tErr } = await supabase.from('loyalty_programs').update({ type: program_type }).eq('id', program_id)
+      if (tErr) return NextResponse.json({ error: 'No se pudo cambiar el tipo de programa.' }, { status: 500 })
+      // Al pasar a puntos se prenden con las reglas que ya tenía (si todavía no se corrió points_program.sql, se ignora)
+      if (program_type === 'points') await supabase.from('loyalty_programs').update({ points_enabled: true }).eq('id', program_id)
+    }
 
     // Tipo de local: vive en el programa, no en el negocio (el rubro del negocio define los precios)
     if (venue_type !== undefined) {

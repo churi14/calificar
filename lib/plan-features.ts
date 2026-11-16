@@ -33,6 +33,7 @@ export type Feature =
   | 'custom_domain'
   | 'no_branding'
   | 'business_only'
+  | 'points'
 
 type Tier = 'starter' | 'pro' | 'ultimate'
 const RANK: Record<Tier, number> = { starter: 1, pro: 2, ultimate: 3 }
@@ -60,6 +61,7 @@ const MIN_TIER: Record<Feature, Tier> = {
   custom_domain: 'ultimate',
   no_branding: 'ultimate',
   business_only: 'pro',   // "solo sella el negocio" y tiempo entre sellos configurable
+  points: 'starter',      // puntos por compra (minimercados, despensas, kioscos)
 }
 
 /** Lo que NO tiene la prueba gratuita (el resto sí) */

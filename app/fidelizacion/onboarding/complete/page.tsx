@@ -43,6 +43,8 @@ function CompleteContent() {
         birthdayAction?: 'celebrate' | 'skip'
         collectBirthday?: boolean
         phone?: string
+        programType?: 'stamps' | 'points'
+        points?: { spendStep: number; pointsPerStep: number; redeemPoints: number; redeemValue: number }
       } = {}
       try {
         const raw = localStorage.getItem('cal_onboarding')
@@ -86,6 +88,8 @@ function CompleteContent() {
             rewardDescription: config.reward ?? 'Premio',
             milestones: config.milestones ?? [],
             primaryColor: config.primaryColor ?? '#7C3AED',
+            programType: config.programType === 'points' ? 'points' : 'stamps',
+            points: config.points,
           }),
         })
 

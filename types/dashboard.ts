@@ -29,6 +29,8 @@ export type Program = {
   main_branch_name?: string | null
   /** Cómo atiende el negocio: local, sin_calle o delivery (null = sin elegir) */
   venue_type?: string | null
+  /** 'stamps' (sellos, por defecto) o 'points' (puntos por compra): son dos programas distintos, no conviven */
+  type?: string | null
   businesses?: { name: string; id: string }
 }
 
@@ -97,6 +99,7 @@ export type ViewType =
   | 'sello-rapido'
   | 'tarjeta'
   | 'delivery'
+  | 'puntos'
   | 'clientes'
   | 'cupones'
   | 'push'
