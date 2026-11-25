@@ -1,48 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServiceClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { safeDestination, BAD_DESTINATION } from '@/lib/safe-url'
 
+const ALREADY = 'Este código ya está activado. Si es tuyo, cambiá el link desde tu panel o escribinos.'
+
+/**
+ * Activa un cartel que todavía no tiene destino. Se puede sin cuenta, pero nunca pisa un QR ya activado:
+ * eso solo lo cambia su dueño (/api/qr/update-url) o el admin.
+ */
 export async function POST(req: NextRequest) {
-  const { code, business_name, google_url, owner_id } = await req.json()
+  const { code, business_name, google_url } = await req.json().catch(() => ({}))
 
-  if (!code || !business_name || !google_url || typeof google_url !== 'string') {
+  if (typeof code !== 'string' || typeof business_name !== 'string' || !code || !business_name.trim() || !google_url) {
     return NextResponse.json({ error: 'Faltan datos.' }, { status: 400 })
   }
+  const destination = safeDestination(google_url)
+  if (!destination) return NextResponse.json({ error: BAD_DESTINATION }, { status: 400 })
+
+  // El dueño sale de la sesión: lo que mande el navegador no se toma en cuenta
+  const { data: { user } } = await (await createClient()).auth.getUser()
 
   const supabase = createServiceClient()
-
-  // Verificar que el código existe y no está ya activado por otra cuenta
   const { data: existing } = await supabase
     .from('qr_redirects')
-    .select('id, activated, owner_id')
+    .select('activated, google_url, owner_id')
     .eq('code', code.toUpperCase())
     .single()
 
-  if (!existing) {
-    return NextResponse.json({ error: 'Código inválido.' }, { status: 404 })
-  }
+  if (!existing) return NextResponse.json({ error: 'Código inválido.' }, { status: 404 })
+  if (existing.activated && existing.google_url) return NextResponse.json({ error: ALREADY }, { status: 403 })
+  // Un QR creado desde una cuenta y todavía sin link solo lo completa esa cuenta
+  if (existing.owner_id && existing.owner_id !== user?.id) return NextResponse.json({ error: ALREADY }, { status: 403 })
 
-  // Si ya tiene owner y es distinto al que intenta activar, rechazar
-  if (existing.activated && existing.owner_id && owner_id && existing.owner_id !== owner_id) {
-    return NextResponse.json({ error: 'Este código ya fue activado por otra cuenta.' }, { status: 403 })
-  }
-
-  // Activar — si viene owner_id lo asociamos
   const updatePayload: Record<string, unknown> = {
-    business_name,
-    google_url,
+    business_name: business_name.trim().slice(0, 120),
+    google_url: destination,
     activated: true,
     activated_at: new Date().toISOString(),
   }
-  if (owner_id) updatePayload.owner_id = owner_id
+  if (user) updatePayload.owner_id = user.id
 
-  const { error } = await supabase
+  // La condición va también en el update, por si dos activan a la vez
+  const { data: updated, error } = await supabase
     .from('qr_redirects')
     .update(updatePayload)
     .eq('code', code.toUpperCase())
+    .or('activated.is.null,activated.eq.false,google_url.is.null')
+    .select('code')
 
-  if (error) {
-    return NextResponse.json({ error: 'Error al guardar.' }, { status: 500 })
-  }
+  if (error) return NextResponse.json({ error: 'Error al guardar.' }, { status: 500 })
+  if (!updated?.length) return NextResponse.json({ error: ALREADY }, { status: 403 })
 
   return NextResponse.json({ ok: true })
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { safeDestination, BAD_DESTINATION } from '@/lib/safe-url'
 
 export async function PATCH(req: NextRequest) {
   const supabase = await createClient()
@@ -8,6 +9,9 @@ export async function PATCH(req: NextRequest) {
 
   const { code, destination_url, label } = await req.json()
   if (!code) return NextResponse.json({ error: 'Falta code' }, { status: 400 })
+
+  const destination = destination_url ? safeDestination(destination_url) : null
+  if (destination_url && !destination) return NextResponse.json({ error: BAD_DESTINATION }, { status: 400 })
 
   const serviceClient = createServiceClient()
 
@@ -18,7 +22,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 403 })
 
   const updates: Record<string, unknown> = {}
-  if (destination_url !== undefined) updates.google_url = destination_url || null
+  if (destination_url !== undefined) updates.google_url = destination
   if (label !== undefined) updates.label = label || null
 
   const { error } = await serviceClient
