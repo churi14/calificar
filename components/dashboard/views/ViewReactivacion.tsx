@@ -120,9 +120,9 @@ export default function ViewReactivacion({ selectedProgram, isPro, smartAllowed 
     }
     const d = await r.json().catch(() => ({}))
     if (d.smart_saved === false) {
-      setHourWarning('El resto se guardó, pero el aviso según la frecuencia todavía no está disponible: falta actualizar la base de datos (migración reactivation_smart.sql).')
+      setHourWarning('El resto se guardó, pero el aviso según la frecuencia todavía no está disponible. Escribinos y lo activamos.')
     } else if (d.send_hour_saved === false) {
-      setHourWarning('El resto de la configuración se guardó, pero el horario todavía no se puede guardar: falta actualizar la base de datos (migración reactivation_send_hour.sql).')
+      setHourWarning('El resto de la configuración se guardó, pero el horario todavía no se puede guardar. Escribinos y lo activamos.')
     }
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)

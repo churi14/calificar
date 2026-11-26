@@ -151,7 +151,7 @@ export default function ViewActivityInsights({ selectedProgram, isPro, accessTok
   return (
     <div className="p-4 md:p-8 w-full">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
-        <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-white">Activity Insights</h1>
+        <h1 className="text-2xl font-extrabold text-zinc-900 dark:text-white">Estadísticas</h1>
         {/* Selector de período */}
         <div className="flex gap-1">
           {[7, 30, 90].map(d => (
@@ -178,7 +178,7 @@ export default function ViewActivityInsights({ selectedProgram, isPro, accessTok
           <span className="text-xl">🔒</span>
           <div>
             <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Función Ultimate</p>
-            <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">Activity Insights está incluido en el plan Ultimate.</p>
+            <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">Las estadísticas están incluidas en el plan Ultimate.</p>
           </div>
         </div>
       )}

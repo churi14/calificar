@@ -27,7 +27,7 @@ export default function ViewAyuda({ onNav, mode = 'ayuda' }: ViewAyudaProps) {
     },
     {
       q: '¿Cómo funciona la notificación push?',
-      a: 'Los clientes que activaron las notificaciones en su tarjeta reciben el mensaje directamente en su teléfono, aunque no estén en la app. Desde "Avisos push" podés escribir y enviar el mensaje a todos.',
+      a: 'Los clientes que activaron las notificaciones en su tarjeta reciben el mensaje directamente en su teléfono, aunque no estén en la app. Desde "Avisos al celular" podés escribir y enviar el mensaje a todos.',
     },
     {
       q: '¿Puedo cambiar el diseño de la tarjeta?',

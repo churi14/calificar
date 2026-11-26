@@ -22,7 +22,11 @@ export async function GET(req: NextRequest) {
 
   if (error || !program) return NextResponse.json({ error: 'Programa no encontrado' }, { status: 404 })
 
-  return NextResponse.json({ program })
+  // El formulario de alta solo promete regalo de cumpleaños si el negocio lo tiene andando
+  const { data: bday } = await supabase.from('birthday_campaigns').select('enabled').eq('program_id', id).maybeSingle()
+  const birthday_active = !!bday?.enabled && (await programCan(id, 'birthday'))
+
+  return NextResponse.json({ program: { ...program, birthday_active } })
 }
 
 export async function PATCH(req: NextRequest) {

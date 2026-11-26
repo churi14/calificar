@@ -11,7 +11,8 @@ const navItems = [
   { href: '/admin/qr',                   icon: '🔲', label: 'QR Dinámicos' },
   { href: '/admin/donaciones',           icon: '☕', label: 'Donaciones' },
   { href: '/admin/fidelizacion',         icon: '🎴', label: 'Fidelización' },
-  { href: '/admin/fidelizacion/planes',  icon: '💳', label: 'Gestión de planes' },
+  { href: '/admin/fidelizacion/planes',  icon: '💳', label: 'Planes de sellos' },
+  { href: '/admin/funnel',               icon: '📉', label: 'Embudo del alta' },
 ]
 
 export default function AdminShell({

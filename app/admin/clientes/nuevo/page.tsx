@@ -56,7 +56,7 @@ export default function NuevoClientePage() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Plan</label>
+          <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Plan del sistema de reseñas</label>
           <div className="grid grid-cols-3 gap-2">
             {[['free','Gratis'],['basic','Básico'],['pro','Pro']].map(([v,l]) => (
               <label key={v} className={`flex items-center justify-center py-2.5 rounded-xl border cursor-pointer text-sm font-medium transition-colors ${form.plan===v?'border-gray-900 bg-gray-900 text-white':'border-gray-200 text-gray-500 hover:border-gray-300'}`}>
@@ -66,6 +66,7 @@ export default function NuevoClientePage() {
               </label>
             ))}
           </div>
+          <p className="text-xs text-gray-400 mt-1">Los planes de la tarjeta de sellos se cambian en “Gestión de planes”.</p>
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-700 leading-relaxed">

@@ -59,8 +59,8 @@ export default function GastronomiaPage() {
               Un cartel QR en la mesa o con el mozo. El cliente escanea, ve el menú, califica al servicio y te deja una reseña. Sin apps ni fricciones.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <Link href="/register" className="bg-violet-600 hover:bg-violet-500 text-white font-bold px-6 py-3.5 rounded-full text-base transition-all duration-150 text-center shadow-lg shadow-violet-900/40">
-                Empezar gratis
+              <Link href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local." className="bg-violet-600 hover:bg-violet-500 text-white font-bold px-6 py-3.5 rounded-full text-base transition-all duration-150 text-center shadow-lg shadow-violet-900/40">
+                Consultar por WhatsApp
               </Link>
               <Link href="#como-funciona" className="border border-white/15 hover:border-white/25 text-white font-semibold px-6 py-3.5 rounded-full text-base transition-all duration-150 text-center">
                 Ver cómo funciona
@@ -232,8 +232,8 @@ export default function GastronomiaPage() {
               <p className="text-slate-400 text-sm mb-4">Panel, filtro inteligente, QR, estadísticas y calificación de mozos.</p>
               <p className="text-3xl font-extrabold text-white mb-1 tabular-nums">$15.000<span className="text-base font-semibold text-slate-500">/mes</span></p>
               <p className="text-xs text-slate-600 mb-6">Sin setup. Cancelás cuando querés.</p>
-              <Link href="/register" className="mt-auto border border-violet-500/40 text-violet-400 hover:bg-violet-500/10 font-semibold px-5 py-3 rounded-full text-sm text-center transition-all duration-150">
-                Empezar gratis
+              <Link href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local." className="mt-auto border border-violet-500/40 text-violet-400 hover:bg-violet-500/10 font-semibold px-5 py-3 rounded-full text-sm text-center transition-all duration-150">
+                Consultar por WhatsApp
               </Link>
             </div>
             <div className="rounded-3xl p-8 flex flex-col relative overflow-hidden" style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.2) 0%, rgba(99,102,241,0.1) 100%)', border: '1px solid rgba(124,58,237,0.35)' }}>
@@ -287,10 +287,10 @@ export default function GastronomiaPage() {
           <p className="text-slate-400 text-lg mb-8 max-w-xl mx-auto leading-relaxed">
             Sin pedírselas en persona. Un cartel QR en la mesa hace el trabajo.
           </p>
-          <Link href="/register" className="inline-block bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-full text-lg transition-all duration-150 shadow-lg shadow-violet-900/40">
-            Empezar gratis
+          <Link href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local." className="inline-block bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-full text-lg transition-all duration-150 shadow-lg shadow-violet-900/40">
+            Consultar por WhatsApp
           </Link>
-          <p className="text-slate-600 text-sm mt-4">Sin tarjeta. Sin contrato.</p>
+          <p className="text-slate-600 text-sm mt-4">Sin contrato.</p>
         </div>
       </section>
     </DarkLayout>

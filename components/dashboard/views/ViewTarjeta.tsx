@@ -21,7 +21,7 @@ const PLANS = [
     sub: '$333/día · menos que un café',
     desc: 'PARA TU NEGOCIO',
     features: ['Tarjeta digital con tu logo', 'QR listo para imprimir', 'Sello rápido, manual o escaneando al cliente', 'Cupones únicos para canjear los premios', 'Lista de clientes y panel', '1 local'],
-    pills: ['Tarjetas ilimitadas', 'Notificaciones ilimitadas'],
+    pills: ['Tarjetas ilimitadas'],
     cta: 'Activar Starter',
     highlight: false,
     badge: undefined as string | undefined,
@@ -422,7 +422,7 @@ export default function ViewTarjeta({
                 <div className="w-14 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                   style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}>
                   {program.logo_url
-                    ? <img src={program.logo_url} alt="" className="w-10 h-8 object-contain" style={{ filter: 'brightness(0) invert(1)' }} />
+                    ? <img src={program.logo_url} alt="" className="w-10 h-8 object-contain bg-white rounded-md p-0.5" />
                     : <span className="text-white font-extrabold text-xs">{program.name.charAt(0)}</span>
                   }
                 </div>

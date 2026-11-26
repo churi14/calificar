@@ -140,7 +140,7 @@ export default function ViewPush({
         <span className="text-lg leading-none mt-0.5">🤖</span>
         <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
           <strong>Por ahora los avisos push llegan solo a celulares Android.</strong>{' '}
-          Los clientes con iPhone no los reciben. Para ellos usá las otras formas de contacto, como las campañas de cumpleaños y la reactivación.
+          Los clientes con iPhone no los reciben, tampoco los de cumpleaños ni reactivación. Para ellos usá WhatsApp.
         </p>
       </div>
 

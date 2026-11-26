@@ -2,7 +2,7 @@
 
 type Day = { date: string; count: number }
 
-export default function AdminChart({ days }: { days: Day[] }) {
+export default function AdminChart({ days, unit = 'scan' }: { days: Day[]; unit?: string }) {
   const max = Math.max(...days.map(d => d.count), 1)
 
   const labels = days.map(d => {
@@ -20,7 +20,7 @@ export default function AdminChart({ days }: { days: Day[] }) {
             <div key={d.date} className="flex-1 flex flex-col items-center gap-1 group relative">
               {/* Tooltip */}
               <div className="absolute bottom-full mb-1 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap pointer-events-none z-10">
-                {d.count} scan{d.count !== 1 ? 's' : ''}
+                {d.count} {unit}{d.count !== 1 ? 's' : ''}
               </div>
               <div
                 className="w-full rounded-t-md transition-all duration-300"

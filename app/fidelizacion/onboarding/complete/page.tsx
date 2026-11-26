@@ -38,10 +38,7 @@ function CompleteContent() {
         stampsGoal?: number
         reward?: string
         businessType?: string
-        milestones?: { at: number; label: string }[]
         primaryColor?: string
-        birthdayAction?: 'celebrate' | 'skip'
-        collectBirthday?: boolean
         phone?: string
       } = {}
       try {
@@ -84,7 +81,6 @@ function CompleteContent() {
             phone: config.phone,
             stampsGoal: config.stampsGoal ?? 8,
             rewardDescription: config.reward ?? 'Premio',
-            milestones: config.milestones ?? [],
             primaryColor: config.primaryColor ?? '#7C3AED',
           }),
         })
@@ -96,26 +92,12 @@ function CompleteContent() {
 
         const programData = await res.json()
 
-        // Si el usuario eligió celebrar cumpleaños, activar la campaña automáticamente
-        if (config.birthdayAction === 'celebrate' && programData.program?.id) {
-          fetch('/api/fidelizacion/birthday', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
-            body: JSON.stringify({
-              program_id: programData.program.id,
-              enabled: true,
-              discount_type: 'percent',
-              discount_value: 20,
-            }),
-          }).catch(() => {})
-        }
-
         // Track conversión final
         const sid = localStorage.getItem('cal_ob_session') ?? 'unknown'
         fetch('/api/fidelizacion/onboarding/track', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session_id: sid, step: 11, step_name: 'registro', event: 'registered', data: { business_name: config.businessName } }),
+          body: JSON.stringify({ session_id: sid, step: 3, step_name: 'v2_registro', event: 'registered', data: { business_name: config.businessName } }),
         }).catch(() => {})
 
         // Guardar datos del negocio para que el dashboard los muestre inmediatamente
@@ -129,7 +111,7 @@ function CompleteContent() {
         // Limpiar storage — siempre ir al dashboard primero
         // El upgrade a plan pago se hace desde el dashboard
         localStorage.removeItem('cal_onboarding')
-        localStorage.removeItem('cal_onboarding_draft')
+        localStorage.removeItem('cal_onboarding_draft_v2')
         localStorage.removeItem('cal_chosen_plan')
 
         setStatus('done')

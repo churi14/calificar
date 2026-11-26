@@ -10,6 +10,8 @@ interface ViewSelloRapidoProps {
   selectedProgram: string
   accessToken: string
   manualStamp: (id: string, name: string) => void
+  /** Sube cada vez que un sello se guarda: ahí recién se limpia la búsqueda */
+  stampsDone?: number
   plan?: string
   planExpiresAt?: string | null
   /** Sucursal en la que se dan los sellos (null = Principal) */
@@ -24,6 +26,7 @@ export default function ViewSelloRapido({
   selectedProgram,
   accessToken,
   manualStamp,
+  stampsDone = 0,
   plan = 'trial',
   planExpiresAt = null,
   branchId = null,
@@ -31,9 +34,9 @@ export default function ViewSelloRapido({
   canConfigure = true,
 }: ViewSelloRapidoProps) {
   const [phone, setPhone] = useState('')
-  const [found, setFound] = useState<Card | null | 'none'>(null)
-  const [stamping, setStamping] = useState(false)
-  const [stamped, setStamped] = useState(false)
+  // Todos los clientes que coinciden: si hay más de uno, se elige a mano
+  const [matches, setMatches] = useState<Card[] | null>(null)
+  const [pickedId, setPickedId] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [qrTab, setQrTab] = useState('local')
   // QR ampliado en un popup (para mostrarlo en pantalla o sacarle captura)
@@ -113,36 +116,32 @@ export default function ViewSelloRapido({
 
   function search(value: string) {
     setPhone(value)
-    setStamped(false)
+    setPickedId(null)
     const clean = value.replace(/\D/g, '')
-    if (clean.length < 6) { setFound(null); return }
-    const match = cards.find(c => {
+    if (clean.length < 6) { setMatches(null); return }
+    setMatches(cards.filter(c => {
       const stored = c.phone.replace(/\D/g, '')
       return stored.endsWith(clean) || clean.endsWith(stored)
-    })
-    setFound(match ?? 'none')
+    }))
   }
 
-  async function doStamp() {
-    if (!found || found === 'none') return
-    setStamping(true)
-    await manualStamp(found.id, found.name)
-    setStamping(false)
-    setStamped(true)
-    setPhone('')
-    setTimeout(() => { setFound(null); setStamped(false) }, 2500)
-  }
+  const found = matches?.length === 1 ? matches[0] : matches?.find(c => c.id === pickedId) ?? null
+
+  // El sello se guardó (se confirmó en la ventana): recién ahí se limpia
+  useEffect(() => {
+    setPhone(''); setMatches(null); setPickedId(null)
+  }, [stampsDone])
 
   const limitText = { h4: 'cada 4 horas', h12: 'cada 12 horas', day: 'por día' }[stampInterval]
   const qrs = [
     {
-      id: 'local', tab: 'Del local', title: 'QR del local', url: qrLink, copy: selfLink,
+      id: 'local', tab: 'Para sellar', title: 'QR del mostrador (suma sellos)', url: qrLink, copy: selfLink,
       desc: businessOnly
         ? 'Con "solo sella el negocio" prendido no suma sellos: el cliente nuevo se registra y el que ya es cliente ve su tarjeta.'
         : `Para el mostrador. El cliente nuevo se registra y recibe su primer sello; el que ya es cliente se sella solo (1 sello ${limitText}). No vence.${linkOnly ? ' Con el modo dark kitchen activo, reimprimí este QR: los anteriores dejan de sellar.' : ''}`,
     },
     {
-      id: 'registro', tab: 'Registro', title: 'QR de registro (sin sello)', url: joinLink, copy: joinLink,
+      id: 'registro', tab: 'Solo anotarse', title: 'QR para anotarse (no suma sello)', url: joinLink, copy: joinLink,
       desc: 'El cliente nuevo crea su tarjeta sin recibir sello. Sirve para sumar clientes a distancia o cuando los sellos los cargás vos.',
     },
     {
@@ -183,37 +182,41 @@ export default function ViewSelloRapido({
             />
           </div>
 
-          {found === 'none' && (
+          {matches && matches.length === 0 && (
             <div className="rounded-2xl border border-zinc-100 bg-zinc-50 px-5 py-4 text-center text-zinc-500 text-sm mb-4">
-              No hay ningún cliente con ese número.
+              No hay ningún cliente con ese número. Podés agregarlo desde Clientes.
             </div>
           )}
 
-          {found && found !== 'none' && !stamped && (
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 px-5 py-4 mb-4 flex items-center justify-between">
-              <div>
-                <p className="font-bold text-violet-900 text-lg">{found.name}</p>
-                <p className="text-violet-600 text-sm">
-                  {found.stamps} sello{found.stamps !== 1 ? 's' : ''} actuales
-                </p>
-              </div>
+          {matches && matches.length > 1 && (
+            <p className="text-sm font-semibold text-amber-700 mb-2">Hay {matches.length} clientes con ese número. Elegí cuál es:</p>
+          )}
+
+          {matches?.map(c => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setPickedId(c.id)}
+              aria-pressed={found?.id === c.id}
+              className={`w-full text-left rounded-2xl border px-5 py-4 mb-2 flex items-center justify-between ${found?.id === c.id ? 'border-violet-400 bg-violet-50' : 'border-zinc-200 bg-white'}`}
+            >
+              <span>
+                <span className="block font-bold text-violet-900 text-lg">{c.name}</span>
+                <span className="block text-violet-600 text-sm">
+                  {c.phone} · {c.stamps} sello{c.stamps !== 1 ? 's' : ''}
+                </span>
+              </span>
               <span className="text-3xl">🃏</span>
-            </div>
-          )}
-
-          {stamped && (
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 mb-4 text-center">
-              <p className="text-emerald-700 font-bold text-lg">✅ ¡Sello cargado!</p>
-            </div>
-          )}
+            </button>
+          ))}
 
           <button
-            onClick={doStamp}
-            disabled={!found || found === 'none' || stamping || stamped}
+            onClick={() => { if (found) manualStamp(found.id, found.name) }}
+            disabled={!found}
             className="w-full py-4 rounded-2xl font-extrabold text-lg text-white transition-all disabled:opacity-40"
             style={{ background: '#7C3AED' }}
           >
-            {stamping ? 'Sellando…' : stamped ? '¡Listo!' : '⚡ Sellar'}
+            ⚡ Sellar
           </button>
 
           {/* Control de sellos (plan Pro), compacto */}
@@ -252,7 +255,7 @@ export default function ViewSelloRapido({
                     </select>
                   </div>
                   {controlError && <p className="text-xs text-red-500 mt-2">{controlError}</p>}
-                  {!controlAvailable && <p className="text-xs text-amber-600 mt-2">Falta correr la migración stamp_business_only.sql para poder usarlo.</p>}
+                  {!controlAvailable && <p className="text-xs text-amber-600 mt-2">Esta opción todavía no está disponible. Escribinos y la activamos.</p>}
                 </>
               ) : (
                 <p className="text-sm text-zinc-500">

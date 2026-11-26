@@ -11,6 +11,7 @@ type Program = {
   color_primary: string
   page_bg_color: string | null
   logo_url: string | null
+  birthday_active?: boolean
   app_icon_url: string | null
   businesses: { name: string; whatsapp_number?: string | null }
 }
@@ -226,11 +227,11 @@ function UnirseContent() {
 
   const businessWa = program?.businesses?.whatsapp_number
   const waHref = businessWa
-    ? `https://wa.me/${businessWa.replace(/\D/g, '')}?text=${encodeURIComponent('Hola! Tengo una consulta sobre el programa de puntos.')}`
+    ? `https://wa.me/${businessWa.replace(/\D/g, '')}?text=${encodeURIComponent('Hola! Tengo una consulta sobre la tarjeta de sellos.')}`
     : null
 
   return (
-    <main className="min-h-screen flex flex-col">
+    <main className={`min-h-screen flex flex-col ${waHref ? 'pb-20' : ''}`}>
       {/* Hero: usa page_bg_color si está configurado, si no color_primary */}
       <div className="flex flex-col items-center justify-center pt-14 pb-10 px-6" style={{ backgroundColor: program?.page_bg_color ?? color }}>
         {program?.app_icon_url ? (
@@ -238,9 +239,9 @@ function UnirseContent() {
             <img src={program.app_icon_url} alt="" className="w-full h-full object-cover" />
           </div>
         ) : program?.logo_url ? (
-          <img src={program.logo_url} alt=""
-            className="h-24 max-w-[200px] object-contain mb-5 drop-shadow-lg"
-            style={{ filter: lum < 0.5 ? 'brightness(0) invert(1)' : 'brightness(0)' }} />
+          <div className="bg-white rounded-3xl p-3 mb-5 shadow-xl">
+            <img src={program.logo_url} alt="" className="h-24 max-w-[200px] object-contain" />
+          </div>
         ) : (
           <div className="text-5xl mb-5" style={{ color: textOnColor }}>★</div>
         )}
@@ -289,7 +290,7 @@ function UnirseContent() {
               onChange={e => setBirthDate(e.target.value)}
               className="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
             />
-            <p className="text-xs text-zinc-400 mt-1">Te mandamos un regalo el día de tu cumple 🎂</p>
+            {program?.birthday_active && <p className="text-xs text-zinc-400 mt-1">Te mandamos un regalo el día de tu cumple 🎂</p>}
           </div>
           <div>
             <label className="block text-xs font-semibold text-zinc-500 mb-1.5">DNI <span className="text-zinc-300">(opcional)</span></label>

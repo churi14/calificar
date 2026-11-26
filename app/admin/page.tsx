@@ -8,54 +8,52 @@ export const dynamic = 'force-dynamic'
 export default async function AdminPage() {
   const supabase = createServiceClient()
 
-  // Counts globales
-  const [
-    { count: totalClients },
-    { count: totalBusinesses },
-    { count: totalScans },
-    { count: totalFeedback },
-  ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true }).or('role.eq.business,role.is.null'),
-    supabase.from('businesses').select('*', { count: 'exact', head: true }),
-    supabase.from('scans').select('*', { count: 'exact', head: true }),
-    supabase.from('feedback').select('*', { count: 'exact', head: true }),
-  ])
-
-  // Nuevos esta semana
   const weekAgo = new Date()
   weekAgo.setDate(weekAgo.getDate() - 7)
   const weekAgoISO = weekAgo.toISOString()
 
+  const head = { count: 'exact' as const, head: true }
   const [
+    { count: totalClients },
+    { count: totalPrograms },
+    { count: totalCards },
     { count: newClientsWeek },
-    { count: newBusinessesWeek },
-    { count: newScansWeek },
+    { count: newProgramsWeek },
+    { count: newCardsWeek },
   ] = await Promise.all([
-    supabase.from('profiles').select('*', { count: 'exact', head: true })
-      .or('role.eq.business,role.is.null').gte('created_at', weekAgoISO),
-    supabase.from('businesses').select('*', { count: 'exact', head: true })
-      .gte('created_at', weekAgoISO),
-    supabase.from('scans').select('*', { count: 'exact', head: true })
-      .gte('created_at', weekAgoISO),
+    supabase.from('profiles').select('*', head).or('role.eq.business,role.is.null'),
+    supabase.from('loyalty_programs').select('*', head).eq('active', true),
+    supabase.from('loyalty_cards').select('*', head),
+    supabase.from('profiles').select('*', head).or('role.eq.business,role.is.null').gte('created_at', weekAgoISO),
+    supabase.from('loyalty_programs').select('*', head).eq('active', true).gte('created_at', weekAgoISO),
+    supabase.from('loyalty_cards').select('*', head).gte('created_at', weekAgoISO),
   ])
 
-  // Scans por día (últimos 7 días)
-  const { data: recentScansRaw } = await supabase
-    .from('scans')
+  // Scans de todos los QR dinámicos (de a 1000, el máximo por consulta)
+  let qrScans = 0
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabase.from('qr_redirects').select('code, scan_count').order('code').range(from, from + 999)
+    qrScans += (data ?? []).reduce((sum, q) => sum + (q.scan_count ?? 0), 0)
+    if ((data?.length ?? 0) < 1000) break
+  }
+
+  // Tarjetas nuevas por día (últimos 7 días)
+  const { data: recentCards } = await supabase
+    .from('loyalty_cards')
     .select('created_at')
     .gte('created_at', weekAgoISO)
 
-  const scansByDay: Record<string, number> = {}
-  for (const scan of recentScansRaw ?? []) {
-    const day = (scan.created_at as string).slice(0, 10)
-    scansByDay[day] = (scansByDay[day] ?? 0) + 1
+  const cardsByDay: Record<string, number> = {}
+  for (const card of recentCards ?? []) {
+    const day = (card.created_at as string).slice(0, 10)
+    cardsByDay[day] = (cardsByDay[day] ?? 0) + 1
   }
 
   const chartDays = Array.from({ length: 7 }, (_, i) => {
     const d = new Date()
     d.setDate(d.getDate() - (6 - i))
     const key = d.toISOString().slice(0, 10)
-    return { date: key, count: scansByDay[key] ?? 0 }
+    return { date: key, count: cardsByDay[key] ?? 0 }
   })
 
   // Últimos 5 clientes
@@ -66,10 +64,10 @@ export default async function AdminPage() {
     .order('created_at', { ascending: false })
     .limit(5)
 
-  // Últimos 5 locales creados
+  // Últimos 5 negocios creados
   const { data: recentBusinesses } = await supabase
     .from('businesses')
-    .select('id, name, slug, total_scans, created_at, owner_id, profiles(name)')
+    .select('id, name, type, plan, created_at')
     .order('created_at', { ascending: false })
     .limit(5)
 
@@ -83,10 +81,10 @@ export default async function AdminPage() {
       {/* STATS GLOBALES */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
         {[
-          { label: 'Clientes totales', value: totalClients ?? 0, delta: newClientsWeek ?? 0, icon: '👥' },
-          { label: 'Locales activos', value: totalBusinesses ?? 0, delta: newBusinessesWeek ?? 0, icon: '🏪' },
-          { label: 'Scans totales', value: totalScans ?? 0, delta: newScansWeek ?? 0, icon: '📱' },
-          { label: 'Feedback recibido', value: totalFeedback ?? 0, delta: null, icon: '💬' },
+          { label: 'Cuentas', value: totalClients ?? 0, delta: newClientsWeek ?? 0, icon: '👥' },
+          { label: 'Tarjetas de sellos activas', value: totalPrograms ?? 0, delta: newProgramsWeek ?? 0, icon: '🎴' },
+          { label: 'Clientes de tus negocios', value: totalCards ?? 0, delta: newCardsWeek ?? 0, icon: '🙋' },
+          { label: 'Scans de QR', value: qrScans, delta: null, icon: '🔲' },
         ].map(s => (
           <div key={s.label} className="bg-white rounded-2xl border border-gray-200 p-5 md:p-6">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-xl">{s.icon}</div>
@@ -105,15 +103,15 @@ export default async function AdminPage() {
         ))}
       </div>
 
-      {/* GRÁFICO SCANS */}
+      {/* GRÁFICO */}
       <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="font-bold text-gray-900">Scans últimos 7 días</h2>
-            <p className="text-xs text-gray-400 mt-0.5">{newScansWeek ?? 0} scans en total esta semana</p>
+            <h2 className="font-bold text-gray-900">Tarjetas nuevas, últimos 7 días</h2>
+            <p className="text-xs text-gray-400 mt-0.5">{newCardsWeek ?? 0} clientes se anotaron esta semana</p>
           </div>
         </div>
-        <AdminChart days={chartDays} />
+        <AdminChart days={chartDays} unit="tarjeta" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -157,25 +155,23 @@ export default async function AdminPage() {
           </div>
         </div>
 
-        {/* ÚLTIMOS LOCALES */}
+        {/* ÚLTIMOS NEGOCIOS */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-bold text-gray-900">Últimos locales</h2>
+            <h2 className="font-bold text-gray-900">Últimos negocios</h2>
+            <Link href="/admin/fidelizacion" className="text-xs text-gray-500 hover:text-gray-700">Ver todos →</Link>
           </div>
           {!recentBusinesses?.length ? (
-            <p className="text-sm text-gray-400 text-center py-8">Sin locales todavía</p>
+            <p className="text-sm text-gray-400 text-center py-8">Sin negocios todavía</p>
           ) : (
             <div className="space-y-1">
               {recentBusinesses.map(b => (
                 <div key={b.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 transition-colors">
                   <div>
                     <p className="text-sm font-semibold text-gray-900 leading-tight">{b.name}</p>
-                    <p className="text-xs text-gray-400">{(b as any).profiles?.name ?? '—'}</p>
+                    <p className="text-xs text-gray-400">{b.type ?? '—'} · plan {b.plan ?? 'trial'}</p>
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="text-sm font-bold text-gray-700">{b.total_scans ?? 0} scans</p>
-                    <p className="text-xs text-gray-300">{formatDate(b.created_at)}</p>
-                  </div>
+                  <p className="text-xs text-gray-300 flex-shrink-0">{formatDate(b.created_at)}</p>
                 </div>
               ))}
             </div>

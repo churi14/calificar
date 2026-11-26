@@ -8,8 +8,8 @@ import RoiCalculator from '@/components/roi/RoiCalculator'
 const features = [
   {
     icon: '📱',
-    title: 'Tarjeta digital en Google Wallet',
-    desc: 'Tus clientes guardan la tarjeta en el celular. Sin apps, sin papel, sin fricción.',
+    title: 'Tarjeta digital en el celular',
+    desc: 'Se abre desde un link, sin apps ni papel. Con Pro, en Android también se guarda en Google Wallet.',
   },
   {
     icon: '📲',
@@ -18,13 +18,13 @@ const features = [
   },
   {
     icon: '🎂',
-    title: 'Notificaciones de cumpleaños',
-    desc: 'Mandá un regalo automático el día del cumpleaños de cada cliente.',
+    title: 'Regalo de cumpleaños',
+    desc: 'Mandá un regalo automático el día del cumpleaños de cada cliente. Desde el plan Pro.',
   },
   {
     icon: '🔔',
-    title: 'Push notifications',
-    desc: 'Avisá de promos, novedades o días especiales directo al celular.',
+    title: 'Avisos al celular',
+    desc: 'Avisá de promos o días especiales. Desde el plan Pro; por ahora llegan a celulares Android.',
   },
   {
     icon: '🏆',
@@ -40,7 +40,7 @@ const features = [
 
 const steps = [
   { num: '01', title: 'Configurás tu tarjeta', desc: 'Subís el logo, elegís cuántos sellos necesita el cliente y qué premio se lleva.' },
-  { num: '02', title: 'El cliente se registra', desc: 'Escanea el QR del local, completa nombre y teléfono, listo. La tarjeta aparece en su Wallet.' },
+  { num: '02', title: 'El cliente se registra', desc: 'Escanea el QR del local, completa nombre y teléfono, listo. Ya tiene su tarjeta en el celular.' },
   { num: '03', title: 'Suma sellos con QR o link', desc: 'Cada visita, el cliente escanea el QR del mostrador o abre el link que le mandás por WhatsApp.' },
   { num: '04', title: 'Canjea el premio', desc: 'Al llegar a la meta recibe un cupón único. Lo muestra, lo canjeás, se reinicia la tarjeta.' },
 ]
@@ -107,10 +107,10 @@ const plans = [
 ]
 
 const faqs = [
-  { q: '¿El cliente necesita descargar una app?', a: 'No. La tarjeta se guarda directo en Google Wallet, que ya viene instalado en todos los Android.' },
+  { q: '¿El cliente necesita descargar una app?', a: 'No. La tarjeta se abre desde un link en cualquier celular. Con el plan Pro, los Android además pueden guardarla en Google Wallet.' },
   { q: '¿Cómo suma el cliente su sello?', a: 'Hay dos formas: escanea el QR del mostrador, o abre el link de un solo uso que el negocio le manda por WhatsApp con cada pedido.' },
   { q: '¿Puedo personalizar el diseño de la tarjeta?', a: 'Sí. En todos los planes subís tu logo. Con Pro además elegís plantillas, colores, íconos y fondo para que la tarjeta tenga tu identidad visual.' },
-  { q: '¿Qué pasa si el cliente cambia de celular?', a: 'La tarjeta vive en la nube. Al loguearse de nuevo a su cuenta Google, recupera todo.' },
+  { q: '¿Qué pasa si el cliente cambia de celular?', a: 'La tarjeta vive en la nube. La recupera con su teléfono, o con su DNI si lo cargó.' },
   { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 5 días gratis sin tarjeta de crédito.' },
 ]
 
@@ -123,8 +123,8 @@ export default function FidelizacionLanding() {
 
       {/* NAV */}
       <nav className="fixed top-0 inset-x-0 z-50 border-b" style={{ background: 'rgba(255,255,255,0.88)', backdropFilter: 'blur(20px)', borderColor: 'rgba(24,24,27,0.08)' }}>
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-extrabold text-lg tracking-tight text-zinc-900">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="whitespace-nowrap font-extrabold text-sm sm:text-lg tracking-tight text-zinc-900">
             calificar <span className="text-violet-600">fidelización</span>
           </Link>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-600">
@@ -142,13 +142,25 @@ export default function FidelizacionLanding() {
                 aria-haspopup="true"
                 aria-expanded={svcOpen}
               >
-                Servicios <span className="text-[10px] text-zinc-400">▾</span>
+                <span className="md:hidden">Menú</span><span className="hidden md:inline">Servicios</span> <span className="text-[10px] text-zinc-400">▾</span>
               </button>
               {svcOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setSvcOpen(false)} />
-                  <div className="absolute right-0 top-full pt-3 z-50">
-                    <div className="w-72 bg-white border border-zinc-200 rounded-2xl shadow-xl shadow-violet-200/40 p-2">
+                  <div className="fixed left-4 right-4 top-16 md:absolute md:left-auto md:right-0 md:top-full md:pt-3 z-50">
+                    <div className="w-full md:w-72 max-h-[80vh] overflow-y-auto bg-white border border-zinc-200 rounded-2xl shadow-xl shadow-violet-200/40 p-2">
+                      <div className="md:hidden border-b border-zinc-100 pb-1 mb-1">
+                        {[
+                          { href: '#como-funciona', name: 'Cómo funciona' },
+                          { href: '#funcionalidades', name: 'Funcionalidades' },
+                          { href: '#precios', name: 'Precios' },
+                          { href: '/negocio/fidelizacion', name: 'Ingresar' },
+                        ].map(item => (
+                          <a key={item.href} href={item.href} onClick={() => setSvcOpen(false)} className="block rounded-xl px-3 py-2.5 text-sm font-bold text-zinc-900 hover:bg-violet-50">
+                            {item.name}
+                          </a>
+                        ))}
+                      </div>
                       {[
                         { href: '/fidelizacion/salones-de-belleza', icon: '✂️', name: 'Beauty', desc: 'Salones, peluquerías, uñas y estética' },
                         { href: '/servicios', icon: '⭐', name: 'Reseñas de Google', desc: 'Más reseñas positivas, filtrá las negativas' },
@@ -169,14 +181,14 @@ export default function FidelizacionLanding() {
                 </>
               )}
             </div>
-            <Link href="/negocio/fidelizacion" className="text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors">
+            <Link href="/negocio/fidelizacion" className="hidden md:inline text-sm font-medium text-zinc-600 hover:text-zinc-900 transition-colors">
               Ingresar
             </Link>
             <Link
               href="/fidelizacion/onboarding"
-              className="bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+              className="whitespace-nowrap bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
             >
-              Empezar gratis
+              Empezar<span className="hidden sm:inline"> gratis</span>
             </Link>
           </div>
         </div>
@@ -199,7 +211,7 @@ export default function FidelizacionLanding() {
               <span className="text-violet-600">Siempre.</span>
             </h1>
             <p className="text-zinc-600 text-lg leading-relaxed mb-8 max-w-md">
-              Reemplazá las tarjetitas de papel con una tarjeta digital en Google Wallet. QR, notificaciones y premios automáticos.
+              Reemplazá las tarjetitas de papel con una tarjeta digital en el celular de tus clientes. Sellos por QR y premios automáticos.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
@@ -286,18 +298,6 @@ export default function FidelizacionLanding() {
         </div>
       </section>
 
-      {/* SOCIAL PROOF */}
-      <div className="border-y py-8" style={{ borderColor: 'rgba(24,24,27,0.07)', background: '#FAFAFA' }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <p className="text-center text-zinc-500 text-sm font-medium mb-6">Negocios que ya usan Calificar fidelización</p>
-          <div className="flex flex-wrap justify-center gap-8 text-zinc-500 font-semibold text-sm">
-            {['La Cocina', 'Café Central', 'Peluquería Nova', 'Sushi Haus', 'El Rincón'].map(b => (
-              <span key={b} className="opacity-60">{b}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* COMO FUNCIONA */}
       <section id="como-funciona" className="py-24">
         <div className="max-w-6xl mx-auto px-6">
@@ -348,7 +348,7 @@ export default function FidelizacionLanding() {
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">¿Cuánto te deja una tarjeta de sellos?</h2>
             <p className="text-zinc-600 max-w-xl mx-auto">Poné lo que cobrás y cuántos clientes atendés. Te mostramos en pesos cuánto ganás después de pagar los premios y el plan.</p>
           </div>
-          <RoiCalculator mode="preview" cta={{ href: '/fidelizacion/onboarding', label: 'Probalo con tus números · 5 días gratis' }} />
+          <RoiCalculator mode="preview" initial={{ presetId: 'otro' }} cta={{ href: '/fidelizacion/onboarding', label: 'Probalo con tus números · 5 días gratis' }} />
         </div>
       </section>
 
@@ -435,7 +435,7 @@ export default function FidelizacionLanding() {
                 {/* Badges */}
                 <div className="flex flex-wrap gap-2 mb-5">
                   <span className="bg-violet-600 text-white text-xs font-semibold px-3 py-1 rounded-full">Tarjetas ilimitadas</span>
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full text-zinc-600" style={{ border: '1px solid #D4D4D8' }}>Notificaciones ilimitadas</span>
+                  {p.slug !== 'starter' && <span className="text-xs font-semibold px-3 py-1 rounded-full text-zinc-600" style={{ border: '1px solid #D4D4D8' }}>Notificaciones ilimitadas</span>}
                 </div>
 
                 <ul className="space-y-2.5 mb-7 flex-1">
@@ -516,7 +516,7 @@ export default function FidelizacionLanding() {
           <div className="flex gap-6 text-sm text-zinc-500">
             <Link href="/" className="hover:text-zinc-900 transition-colors">Inicio</Link>
             <a href="mailto:hola@calificar.com.ar" className="hover:text-zinc-900 transition-colors">Contacto</a>
-            <Link href="/admin/fidelizacion" className="hover:text-zinc-900 transition-colors">Ingresar</Link>
+            <Link href="/negocio/fidelizacion" className="hover:text-zinc-900 transition-colors">Ingresar</Link>
           </div>
           <p className="text-zinc-500 text-sm">2026 Calificar</p>
         </div>

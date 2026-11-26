@@ -17,6 +17,7 @@ export async function GET() {
     .from('onboarding_events')
     .select('step, step_name, session_id')
     .eq('event', 'step_view')
+    .like('step_name', 'v2_%')
 
   // Agrupar por paso
   const stepMap: Record<number, { step_name: string; sessions: Set<string> }> = {}
@@ -33,6 +34,7 @@ export async function GET() {
     .from('onboarding_events')
     .select('id', { count: 'exact', head: true })
     .eq('event', 'registered')
+    .eq('step_name', 'v2_registro')
 
   const totalSesiones = steps[0]?.sessions ?? 0
 
@@ -45,21 +47,18 @@ export async function GET() {
   // Agrupar tipo de negocio
   const tipoNegocio: Record<string, number> = {}
   const colores: Record<string, number> = {}
-  const cumple: Record<string, number> = {}
-  const stamps: number[] = []
 
   for (const row of selects ?? []) {
     const val = row.data?.value ?? row.data?.color ?? ''
-    if (row.step_name === 'tipo_negocio' && val) tipoNegocio[val] = (tipoNegocio[val] ?? 0) + 1
-    if (row.step_name === 'colores' && row.data?.color) colores[row.data.color] = (colores[row.data.color] ?? 0) + 1
-    if (row.step_name === 'cumpleanios' && val) cumple[val] = (cumple[val] ?? 0) + 1
+    if ((row.step_name === 'tipo_negocio' || row.step_name === 'v2_rubro') && val) tipoNegocio[val] = (tipoNegocio[val] ?? 0) + 1
+    if (row.data?.color) colores[row.data.color] = (colores[row.data.color] ?? 0) + 1
   }
 
   // Stamps goal distribution
   const { data: stampCompletes } = await supabase
     .from('onboarding_events')
     .select('data')
-    .eq('step_name', 'cantidad_sellos')
+    .in('step_name', ['cantidad_sellos', 'v2_premio'])
     .eq('event', 'step_complete')
 
   const stampsGoalDist: Record<number, number> = {}
@@ -94,7 +93,6 @@ export async function GET() {
     conversion_rate: totalSesiones > 0 ? Math.round(((registrados ?? 0) / totalSesiones) * 100) : 0,
     tipo_negocio: tipoNegocio,
     colores,
-    cumple,
     stamps_goal_dist: stampsGoalDist,
     auth_methods: authMethods,
     recent,

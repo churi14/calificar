@@ -40,7 +40,7 @@ const TABLE: { group: string; rows: { name: string; hint?: string; starter: Cell
   {
     group: 'Avisos y campañas',
     rows: [
-      { name: 'Avisos ilimitados al celular de tus clientes', hint: 'Les llegan como una notificación más, sin que instalen nada.', starter: false, pro: true, ultimate: true },
+      { name: 'Avisos ilimitados al celular de tus clientes', hint: 'Les llegan como una notificación más. Por ahora, a celulares Android.', starter: false, pro: true, ultimate: true },
       { name: 'Avisos a grupos ya armados', hint: 'Los que no vienen hace un tiempo, los nuevos, los que están cerca del premio, los que cumplen años.', starter: false, pro: true, ultimate: true },
       { name: 'Avisos a grupos que armás con tus reglas', hint: 'Por cantidad de sellos, de visitas, días sin venir y más.', starter: false, pro: false, ultimate: true },
       { name: 'Aviso cuando pasan cerca de tu local', starter: false, pro: true, ultimate: true },

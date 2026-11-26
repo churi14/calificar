@@ -5,7 +5,7 @@ import WhatsAppButton from './WhatsAppButton'
 
 // Rutas donde el WA de Calificar NO debe mostrarse
 // (páginas de clientes finales de los negocios)
-const HIDE_PATHS = ['/fidelizacion', '/s/']
+const HIDE_PATHS = ['/fidelizacion', '/s/', '/admin']
 
 export default function ConditionalWhatsApp() {
   const pathname = usePathname()
