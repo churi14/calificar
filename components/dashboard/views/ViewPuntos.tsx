@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { fmtARS } from '@/lib/plans'
 import {
   DEFAULT_POINTS_RULES, cashbackPercent, cleanDni, computeSale, earnedPoints, isValidDni, pesosAvailable,
@@ -15,6 +15,8 @@ interface ViewPuntosProps {
   branchLabel?: string
   /** Solo el dueño puede cambiar las reglas */
   canConfigure?: boolean
+  /** Se llama al registrar un cliente o una compra, para actualizar la lista de clientes */
+  onActivity?: () => void
 }
 
 type Customer = { id: string; name: string; dni: string; phone: string | null; points: number }
@@ -32,6 +34,7 @@ export default function ViewPuntos({
   branchId = null,
   branchLabel,
   canConfigure = true,
+  onActivity,
 }: ViewPuntosProps) {
   const authHeaders: HeadersInit = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
 
@@ -50,7 +53,8 @@ export default function ViewPuntos({
   const [searching, setSearching] = useState(false)
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [notFound, setNotFound] = useState(false)
-  const [reg, setReg] = useState({ first: '', last: '', phone: '', birth: '' })
+  const [reg, setReg] = useState({ name: '', phone: '' })
+  const dniRef = useRef<HTMLInputElement>(null)
   const [registering, setRegistering] = useState(false)
   const [total, setTotal] = useState('')
   const [mode, setMode] = useState<'none' | 'all' | 'custom'>('none')
@@ -115,7 +119,9 @@ export default function ViewPuntos({
 
   function resetSale() {
     setCustomer(null); setNotFound(false); setDni(''); setTotal(''); setMode('none'); setCustom('')
-    setDone(null); setError(''); setReg({ first: '', last: '', phone: '', birth: '' })
+    setDone(null); setError(''); setReg({ name: '', phone: '' })
+    // Listo para el siguiente de la fila
+    setTimeout(() => dniRef.current?.focus(), 0)
   }
 
   async function search(e?: React.FormEvent) {
@@ -132,20 +138,23 @@ export default function ViewPuntos({
     else setNotFound(true)
   }
 
+  /** Alta en la caja: si ya cargó el total, registra al cliente y suma la compra en el mismo paso */
   async function register(e: React.FormEvent) {
     e.preventDefault()
     setRegistering(true); setError('')
+    const [first, ...rest] = reg.name.trim().split(/\s+/)
     const r = await fetch('/api/fidelizacion/points/customer', {
       method: 'POST', headers: authHeaders,
-      body: JSON.stringify({
-        program_id: selectedProgram, first_name: reg.first, last_name: reg.last,
-        dni: cleanDni(dni), phone: reg.phone, birth_date: reg.birth || undefined,
-      }),
+      body: JSON.stringify({ program_id: selectedProgram, first_name: first, last_name: rest.join(' '), dni: cleanDni(dni), phone: reg.phone }),
     })
     const d = await r.json().catch(() => ({}))
+    if (!r.ok) { setRegistering(false); setError(d.error ?? 'No se pudo registrar'); return }
+    setNotFound(false)
+    onActivity?.()
+    const amount = Number(total.replace(',', '.'))
+    if (amount > 0) await sendSale(d.customer, amount, 0)
+    else setCustomer(d.customer)
     setRegistering(false)
-    if (!r.ok) { setError(d.error ?? 'No se pudo registrar'); return }
-    setCustomer(d.customer); setNotFound(false)
   }
 
   // ── Cuenta de la venta (la misma que hace el servidor al confirmar) ──
@@ -158,19 +167,25 @@ export default function ViewPuntos({
   const discount = mode === 'all' ? maxDiscount : mode === 'custom' ? Math.floor(Number(custom) || 0) : 0
   const preview = customer && total ? computeSale({ total: totalNum, discount, balance, rules }) : null
 
-  async function confirmSale() {
-    if (!customer || !preview || !preview.ok) return
-    setSaving(true); setError('')
+  /** Guarda la compra. Si falla, deja al cliente en pantalla para reintentar */
+  async function sendSale(who: Customer, amount: number, off: number) {
     const r = await fetch('/api/fidelizacion/points/sale', {
       method: 'POST', headers: authHeaders,
-      body: JSON.stringify({ program_id: selectedProgram, card_id: customer.id, total: preview.total, discount: preview.discount, branch_id: branchId }),
+      body: JSON.stringify({ program_id: selectedProgram, card_id: who.id, total: amount, discount: off, branch_id: branchId }),
     })
     const d = await r.json().catch(() => ({}))
-    setSaving(false)
-    if (!r.ok) { setError(d.error ?? 'No se pudo registrar la compra'); return }
+    if (!r.ok) { setCustomer(who); setError(d.error ?? 'No se pudo registrar la compra'); return }
     setDone(d)
     setCustomer(null)
     loadMovements()
+    onActivity?.()
+  }
+
+  async function confirmSale() {
+    if (!customer || !preview || !preview.ok) return
+    setSaving(true); setError('')
+    await sendSale(customer, preview.total, preview.discount)
+    setSaving(false)
   }
 
   function copyLink() {
@@ -187,6 +202,7 @@ export default function ViewPuntos({
     redeemPoints: Math.max(1, Math.floor(Number(cfg.redeemPoints)) || 1),
     redeemValue: Math.max(1, Math.floor(Number(cfg.redeemValue)) || 1),
   }
+  const cfgComplete = [cfg.spendStep, cfg.pointsPerStep, cfg.redeemPoints, cfg.redeemValue].every(v => Number(v) > 0)
   const examplePurchase = cfgRules.spendStep * 10
   const examplePoints = earnedPoints(examplePurchase, cfgRules)
   const back = cashbackPercent(cfgRules)
@@ -244,17 +260,19 @@ export default function ViewPuntos({
                   Le quedan <b>{pts(done.balance)}</b> ({fmtARS(done.available_pesos)} de descuento).
                 </li>
               </ul>
-              <button onClick={resetSale} className="mt-5 w-full py-3 rounded-xl text-sm font-bold text-white" style={{ background: '#7C3AED' }}>
+              <button autoFocus onClick={resetSale} className="mt-5 w-full py-3 rounded-xl text-sm font-bold text-white" style={{ background: '#7C3AED' }}>
                 Nueva compra
               </button>
             </div>
           ) : (
             <>
-              <p className="text-sm text-zinc-500 mb-4">Buscá al cliente por DNI, cargá el total y elegí si usa su descuento.</p>
+              <p className="text-sm text-zinc-500 mb-4">Pedile el DNI. El cliente no necesita celular ni QR.</p>
               <form onSubmit={search} className="flex gap-2">
                 <input
+                  ref={dniRef}
+                  autoFocus
                   value={dni}
-                  onChange={e => { setDni(e.target.value); setNotFound(false) }}
+                  onChange={e => { setDni(e.target.value); setNotFound(false); setCustomer(null); setTotal('') }}
                   inputMode="numeric"
                   placeholder="DNI del cliente"
                   aria-label="DNI del cliente"
@@ -270,31 +288,28 @@ export default function ViewPuntos({
                 </button>
               </form>
 
-              {/* Cliente nuevo: se registra acá mismo */}
+              {/* Cliente nuevo: nombre y, si quiere, la compra, todo en un paso */}
               {notFound && (
-                <form onSubmit={register} className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
-                  <p className="text-sm font-bold text-zinc-900">No hay ningún cliente con ese DNI</p>
-                  <p className="text-xs text-zinc-500 mb-3">Registralo ahora y seguí con la compra.</p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className={labelCls} htmlFor="pt-first">Nombre</label>
-                      <input id="pt-first" required value={reg.first} onChange={e => setReg(r => ({ ...r, first: e.target.value }))} className={inputCls} />
-                    </div>
-                    <div>
-                      <label className={labelCls} htmlFor="pt-last">Apellido</label>
-                      <input id="pt-last" required value={reg.last} onChange={e => setReg(r => ({ ...r, last: e.target.value }))} className={inputCls} />
-                    </div>
-                    <div>
-                      <label className={labelCls} htmlFor="pt-phone">Celular</label>
-                      <input id="pt-phone" required type="tel" inputMode="tel" value={reg.phone} onChange={e => setReg(r => ({ ...r, phone: e.target.value }))} placeholder="11 2345 6789" className={inputCls} />
-                    </div>
-                    <div>
-                      <label className={labelCls} htmlFor="pt-birth">Nacimiento (opcional)</label>
-                      <input id="pt-birth" type="date" value={reg.birth} onChange={e => setReg(r => ({ ...r, birth: e.target.value }))} className={inputCls} />
-                    </div>
+                <form onSubmit={register} className="mt-4 rounded-2xl border border-violet-200 bg-violet-50 p-4">
+                  <p className="text-sm font-bold text-zinc-900 mb-3">Cliente nuevo · DNI {cleanDni(dni)}</p>
+                  <label className={labelCls} htmlFor="pt-name">Nombre</label>
+                  <input id="pt-name" required autoFocus value={reg.name} onChange={e => setReg(r => ({ ...r, name: e.target.value }))} placeholder="Ej: Rosa Gómez" className={`${inputCls} text-lg`} />
+
+                  <label className={`${labelCls} mt-3`} htmlFor="pt-new-total">Total de la compra</label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-lg">$</span>
+                    <input id="pt-new-total" value={total} onChange={e => setTotal(e.target.value.replace(/[^\d.,]/g, ''))} inputMode="decimal" placeholder="0" className={`${inputCls} pl-9 text-lg font-medium`} />
                   </div>
-                  <button type="submit" disabled={registering} className="mt-3 w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-60" style={{ background: '#7C3AED' }}>
-                    {registering ? 'Registrando…' : `Registrar con DNI ${cleanDni(dni)}`}
+
+                  <label className={`${labelCls} mt-3`} htmlFor="pt-phone">Celular (opcional)</label>
+                  <input id="pt-phone" type="tel" inputMode="tel" value={reg.phone} onChange={e => setReg(r => ({ ...r, phone: e.target.value }))} placeholder="Si lo quiere dejar" className={inputCls} />
+
+                  <button type="submit" disabled={registering || !reg.name.trim()} className="mt-4 w-full py-4 rounded-2xl text-base font-extrabold text-white disabled:opacity-40" style={{ background: '#7C3AED' }}>
+                    {registering
+                      ? 'Guardando…'
+                      : Number(total.replace(',', '.')) > 0
+                        ? `Registrar y sumar ${pts(earnedPoints(Number(total.replace(',', '.')), rules))}`
+                        : 'Registrar'}
                   </button>
                 </form>
               )}
@@ -318,6 +333,7 @@ export default function ViewPuntos({
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-lg">$</span>
                     <input
                       id="pt-total"
+                      autoFocus
                       value={total}
                       onChange={e => setTotal(e.target.value.replace(/[^\d.,]/g, ''))}
                       inputMode="decimal"
@@ -431,10 +447,19 @@ export default function ViewPuntos({
                 </div>
               </div>
 
-              <p className="text-xs text-zinc-500 mt-3 leading-snug">
-                Ejemplo: una compra de {fmtARS(examplePurchase)} suma {pts(examplePoints)}, que valen {fmtARS(pesosAvailable(examplePoints, cfgRules))} de descuento.
-                Le devolvés al cliente un <b>{back.toLocaleString('es-AR', { maximumFractionDigits: 1 })}%</b> de lo que compra.
-              </p>
+              <div aria-live="polite" className={`mt-4 rounded-2xl border p-4 flex items-center gap-4 ${cfgComplete && back > 15 ? 'border-amber-300 bg-amber-50' : 'border-violet-200 bg-violet-50'}`}>
+                <p className={`text-4xl font-extrabold tabular-nums shrink-0 ${cfgComplete && back > 15 ? 'text-amber-700' : 'text-violet-700'}`}>
+                  {cfgComplete ? `${back.toLocaleString('es-AR', { maximumFractionDigits: 1 })}%` : '—'}
+                </p>
+                <p className="text-xs text-zinc-600 leading-snug">
+                  {cfgComplete ? (
+                    <>
+                      <b>le devolvés al cliente.</b> Si compra {fmtARS(examplePurchase)} suma {pts(examplePoints)}, que son {fmtARS(pesosAvailable(examplePoints, cfgRules))} de descuento.
+                      {back > 15 && <span className="block mt-1 font-semibold text-amber-700">Es bastante: revisá que te cierre con tu ganancia.</span>}
+                    </>
+                  ) : 'Completá los cuatro números para ver cuánto le devolvés.'}
+                </p>
+              </div>
 
               <div className="flex items-center gap-3 mt-4">
                 <button onClick={saveRules} disabled={cfgSaving || !available || !planOk} className="px-4 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ background: '#7C3AED' }}>
@@ -459,7 +484,7 @@ export default function ViewPuntos({
                 <div className="min-w-0">
                   <h3 className="font-bold text-zinc-900 leading-tight">QR de puntos</h3>
                   <p className="text-xs text-zinc-500 mt-1 leading-snug">
-                    Para pegar en el mostrador: el cliente se registra solo con su DNI y mira cuánto descuento lleva acumulado.
+                    Opcional. Para el que tenga celular y quiera mirar su saldo.
                   </p>
                   <div className="flex gap-2 mt-2">
                     <button onClick={() => setZoom(true)} className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition-colors">

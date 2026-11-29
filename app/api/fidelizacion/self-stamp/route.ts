@@ -98,12 +98,13 @@ export async function POST(req: NextRequest) {
 
     // Buscar la tarjeta: match por teléfono (con y sin código de área) y, si no, por los últimos 8 dígitos
     let card = (allCards ?? []).find(c => {
-      const stored = c.phone.replace(/\D/g, '')
+      const stored = (c.phone ?? '').replace(/\D/g, '')
+      if (!stored) return false
       return stored.endsWith(cleanPhone) || cleanPhone.endsWith(stored)
     }) ?? null
     if (!card) {
       const last8 = cleanPhone.slice(-8)
-      card = (allCards ?? []).find(c => c.phone.replace(/\D/g, '').slice(-8) === last8) ?? null
+      card = (allCards ?? []).find(c => (c.phone ?? '').replace(/\D/g, '').slice(-8) === last8) ?? null
     }
     const isNew = !card
 

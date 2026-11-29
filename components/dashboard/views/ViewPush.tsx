@@ -97,7 +97,7 @@ export default function ViewPush({
     ? cards.filter(
         c =>
           c.name.toLowerCase().includes(search.toLowerCase()) ||
-          c.phone.includes(search)
+          (c.phone ?? '').includes(search)
       )
     : []
 

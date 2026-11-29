@@ -568,6 +568,11 @@ export default function NegocioDashboard() {
             branchId={selectedBranch}
             branchLabel={branches.length > 0 ? currentBranchLabel : undefined}
             canConfigure={(program?.role ?? 'owner') === 'owner'}
+            onActivity={async () => {
+              const r = await fetch(`/api/fidelizacion/admin/clients?program_id=${selectedProgram}`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} })
+              const d = await r.json()
+              setCards(d.cards ?? [])
+            }}
           />
         )}
         {activeNav === 'tarjeta' && (

@@ -46,7 +46,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Teléfono inválido' }, { status: 400 })
     }
     card = (allCards ?? []).find(c => {
-      const stored = c.phone.replace(/\D/g, '')
+      const stored = (c.phone ?? '').replace(/\D/g, '')
+      if (!stored) return false
       return stored.endsWith(cleanPhone) || cleanPhone.endsWith(stored)
     }) ?? null
   } else if (dni) {

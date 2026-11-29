@@ -122,7 +122,7 @@ export default function ViewClientes({
     const matchSearch =
       !q ||
       c.name.toLowerCase().includes(q) ||
-      c.phone.includes(q) ||
+      (c.phone ?? '').includes(q) ||
       (c.dni ? c.dni.includes(q) : false)
     if (filter === 'activo')   return matchSearch && c.stamps > 0
     if (filter === 'inactivo') return matchSearch && c.stamps === 0

@@ -117,7 +117,8 @@ export default function ViewSelloRapido({
     const clean = value.replace(/\D/g, '')
     if (clean.length < 6) { setFound(null); return }
     const match = cards.find(c => {
-      const stored = c.phone.replace(/\D/g, '')
+      const stored = (c.phone ?? '').replace(/\D/g, '')
+      if (!stored) return false
       return stored.endsWith(clean) || clean.endsWith(stored)
     })
     setFound(match ?? 'none')

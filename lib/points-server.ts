@@ -62,7 +62,8 @@ export type RegisterResult =
   | { ok: false; status: number; error: string }
 
 /**
- * Registra un cliente para puntos: nombre, apellido, DNI y celular obligatorios; fecha de nacimiento opcional.
+ * Registra un cliente para puntos. En la caja (`mergeByPhone`) alcanza con DNI y nombre: mucha gente de barrio
+ * no tiene o no quiere dar el celular. Desde el QR público se piden además apellido y celular.
  * Si el DNI ya está, devuelve ese cliente. Si el celular ya tiene tarjeta (por los sellos), el negocio puede
  * sumarle el DNI a esa misma tarjeta (`mergeByPhone`) en vez de duplicar al cliente. Desde el QR público no:
  * cualquiera podría quedarse con la tarjeta de otro sabiendo su celular.
@@ -76,24 +77,28 @@ export async function registerPointsCustomer(programId: string, input: {
   const phone = String(input.phone ?? '').replace(/\D/g, '')
   const birth = String(input.birth_date ?? '').trim()
 
-  if (!first || !last) return { ok: false, status: 400, error: 'Completá nombre y apellido.' }
+  const atCounter = opts.mergeByPhone
+  if (!first) return { ok: false, status: 400, error: 'Escribí el nombre del cliente.' }
+  if (!atCounter && !last) return { ok: false, status: 400, error: 'Completá nombre y apellido.' }
   if (first.length > 60 || last.length > 60) return { ok: false, status: 400, error: 'El nombre es demasiado largo.' }
   if (!isValidDni(dni)) return { ok: false, status: 400, error: 'El DNI tiene que tener 7 u 8 números.' }
-  if (phone.length < 8 || phone.length > 15) return { ok: false, status: 400, error: 'Revisá el número de celular.' }
+  if ((phone || !atCounter) && (phone.length < 8 || phone.length > 15)) return { ok: false, status: 400, error: 'Revisá el número de celular.' }
   if (birth && !/^\d{4}-\d{2}-\d{2}$/.test(birth)) return { ok: false, status: 400, error: 'La fecha de nacimiento no es válida.' }
 
-  const name = `${first} ${last}`
+  const name = [first, last].filter(Boolean).join(' ')
 
   const byDni = await findCustomerByDni(programId, dni)
   if (byDni) return { ok: true, customer: byDni, already: true }
 
   // ¿Ya tiene tarjeta con ese celular? (cliente de sellos): se completa esa tarjeta
-  const { data: byPhone } = await admin
-    .from('loyalty_cards')
-    .select('id, name, dni, phone, points, active')
-    .eq('program_id', programId)
-    .eq('phone', phone)
-    .maybeSingle()
+  const { data: byPhone } = phone
+    ? await admin
+        .from('loyalty_cards')
+        .select('id, name, dni, phone, points, active')
+        .eq('program_id', programId)
+        .eq('phone', phone)
+        .maybeSingle()
+    : { data: null }
 
   if (byPhone) {
     const otherDni = cleanDni(byPhone.dni)
@@ -117,7 +122,7 @@ export async function registerPointsCustomer(programId: string, input: {
     .from('loyalty_cards')
     .insert({
       program_id: programId,
-      phone,
+      phone: phone || null,
       name,
       dni,
       birth_date: birth || null,
