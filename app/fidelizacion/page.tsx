@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import PhoneCardPreview from '@/components/landing/PhoneCardPreview'
+import PointsTeaser from '@/components/landing/PointsTeaser'
 import RoiCalculator from '@/components/roi/RoiCalculator'
 
 const features = [
@@ -110,7 +111,7 @@ const faqs = [
   { q: '¿Cómo suma el cliente su sello?', a: 'Hay tres formas: escanea el QR del mostrador, abre el link de un solo uso que el negocio le manda por WhatsApp, o se lo cargás vos desde el panel.' },
   { q: '¿Puedo personalizar el diseño de la tarjeta?', a: 'Sí. En todos los planes subís tu logo. Con Pro además elegís plantillas, colores, íconos y fondo para que la tarjeta tenga tu identidad visual.' },
   { q: '¿Qué pasa si el cliente cambia de celular?', a: 'La tarjeta vive en la nube. La recupera con su teléfono, o con su DNI si lo cargó.' },
-  { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 5 días gratis sin tarjeta de crédito.' },
+  { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 14 días gratis sin tarjeta de crédito.' },
 ]
 
 export default function FidelizacionLanding() {
@@ -161,7 +162,6 @@ export default function FidelizacionLanding() {
                         ))}
                       </div>
                       {[
-                        { href: '/fidelizacion/salones-de-belleza', icon: '✂️', name: 'Beauty', desc: 'Salones, peluquerías, uñas y estética' },
                         { href: '/servicios', icon: '⭐', name: 'Reseñas de Google', desc: 'Más reseñas positivas, filtrá las negativas' },
                         { href: '/tienda', icon: '🔲', name: 'Carteles y QR', desc: 'Carteles NFC y QR para tu local' },
                         { href: '/r/demo', icon: '👀', name: 'Demo de reseñas', desc: 'Mirá cómo lo ve tu cliente' },
@@ -197,12 +197,6 @@ export default function FidelizacionLanding() {
       <section className="min-h-[100dvh] flex items-center pt-16" style={{ background: 'linear-gradient(180deg, #F3EEFF 0%, #FFFFFF 100%)' }}>
         <div className="max-w-7xl mx-auto px-6 py-12 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div>
-            <Link
-              href="/fidelizacion/salones-de-belleza"
-              className="inline-flex items-center gap-2 bg-white border border-violet-200 hover:border-violet-400 text-violet-700 font-semibold text-xs px-3 py-1.5 rounded-full mb-5 transition-colors"
-            >
-              ✂️ ¿Tenés un salón de belleza? Mirá la versión para vos →
-            </Link>
             <p className="text-violet-600 font-semibold text-sm uppercase tracking-widest mb-4">Programa de fidelidad digital</p>
             <h1 className="text-5xl md:text-6xl font-extrabold leading-[1.05] tracking-tight mb-6">
               Tus clientes vuelven.
@@ -217,7 +211,7 @@ export default function FidelizacionLanding() {
                 href="/fidelizacion/onboarding"
                 className="bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-2xl text-base transition-colors text-center shadow-lg shadow-violet-300/60"
               >
-                Empezar 5 días gratis
+                Empezar 14 días gratis
               </Link>
               <a
                 href="#como-funciona"
@@ -227,6 +221,7 @@ export default function FidelizacionLanding() {
               </a>
             </div>
             <p className="text-zinc-500 text-xs mt-4">Sin tarjeta de crédito. Sin compromiso.</p>
+            <PointsTeaser />
           </div>
 
           {/* iPhone 15 Pro mockup (pantalla full-screen) */}
@@ -347,7 +342,7 @@ export default function FidelizacionLanding() {
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">¿Cuánto te deja una tarjeta de sellos?</h2>
             <p className="text-zinc-600 max-w-xl mx-auto">Poné lo que cobrás y cuántos clientes atendés. Te mostramos en pesos cuánto ganás después de pagar los premios y el plan.</p>
           </div>
-          <RoiCalculator mode="preview" initial={{ presetId: 'otro' }} cta={{ href: '/fidelizacion/onboarding', label: 'Probalo con tus números · 5 días gratis' }} />
+          <RoiCalculator mode="preview" initial={{ presetId: 'otro' }} cta={{ href: '/fidelizacion/onboarding', label: 'Probalo con tus números · 14 días gratis' }} />
         </div>
       </section>
 
@@ -385,13 +380,13 @@ export default function FidelizacionLanding() {
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-10">
             <h2 className="text-4xl font-extrabold tracking-tight text-zinc-900 mb-3">Precios simples</h2>
-            <p className="text-zinc-600 text-lg">5 días gratis. Cambiá de plan o cancelá cuando quieras.</p>
+            <p className="text-zinc-600 text-lg">14 días gratis. Cambiá de plan o cancelá cuando quieras.</p>
             <p className="text-sm text-violet-600 mt-2 font-medium">Precios válidos únicamente para Argentina</p>
           </div>
 
           {/* Promo banner */}
           <div className="rounded-2xl px-6 py-4 text-center mb-10 max-w-xl mx-auto" style={{ border: '1px solid #DDD0FB', background: '#F3EEFF' }}>
-            <span className="bg-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest inline-block mb-2">5 días gratis</span>
+            <span className="bg-violet-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest inline-block mb-2">14 días gratis</span>
             <p className="text-zinc-900 font-bold text-lg">Probá gratis y empezá a fidelizar desde el primer día.</p>
             <p className="text-zinc-600 text-sm mt-1">Sin tarjeta de crédito. Sin compromiso.</p>
           </div>
@@ -497,7 +492,7 @@ export default function FidelizacionLanding() {
             Empezá hoy, gratis.
           </h2>
           <p className="text-violet-200 text-lg mb-8">
-            5 días de prueba. Sin tarjeta de crédito.
+            14 días de prueba. Sin tarjeta de crédito.
           </p>
           <Link
             href="/fidelizacion/onboarding"

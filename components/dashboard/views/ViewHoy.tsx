@@ -205,7 +205,7 @@ export default function ViewHoy({
   const trialDaysLeft = (() => {
     if (businessPlan && businessPlan !== 'trial') return null
     if (!businessCreatedAt) return null
-    // Misma cuenta que el resto de la app (5 días; los negocios anteriores al cambio conservan 14)
+    // Misma cuenta que el resto de la app
     return planDaysLeft({ plan: 'trial', created_at: businessCreatedAt })
   })()
 
