@@ -57,7 +57,6 @@ const VIEW_PLANS = [
       'Google Wallet y diseño completo',
       'Premios en el camino y exportar clientes',
       'Hasta 3 locales con métricas de cada uno',
-      'Soporte prioritario',
     ],
   },
   {

@@ -390,8 +390,8 @@ export default function SalonesDeBellezaPage() {
           <Link href="/" className="font-extrabold text-zinc-900">calificar</Link>
           <div className="flex gap-6">
             <Link href="/fidelizacion" className="hover:text-zinc-900 transition-colors">Fidelización</Link>
-            <a href="mailto:hola@calificar.com.ar" className="hover:text-zinc-900 transition-colors">Contacto</a>
-            <Link href="/admin/fidelizacion" className="hover:text-zinc-900 transition-colors">Ingresar</Link>
+            <a href="https://wa.me/5491123867934?text=Hola!%20Tengo%20una%20consulta%20sobre%20Calificar." target="_blank" rel="noopener noreferrer" className="hover:text-zinc-900 transition-colors">Contacto</a>
+            <Link href="/negocio/fidelizacion" className="hover:text-zinc-900 transition-colors">Ingresar</Link>
           </div>
         </div>
       </footer>

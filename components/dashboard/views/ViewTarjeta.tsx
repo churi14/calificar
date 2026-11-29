@@ -33,7 +33,7 @@ const PLANS = [
     period: 'ARS / mes',
     sub: '$833/día · menos que un café',
     desc: 'PARA DESTACAR',
-    features: ['Todo lo de Starter', 'Avisos ilimitados al celular, también a grupos de clientes', 'Cumpleaños, reseñas de Google y recuperación de clientes', 'Referidos y aviso al pasar cerca del local', 'Google Wallet y diseño completo', 'Premios en el camino y exportar clientes', 'Hasta 3 locales con métricas de cada uno', 'Soporte prioritario'],
+    features: ['Todo lo de Starter', 'Avisos ilimitados al celular, también a grupos de clientes', 'Cumpleaños, reseñas de Google y recuperación de clientes', 'Referidos y aviso al pasar cerca del local', 'Google Wallet y diseño completo', 'Premios en el camino y exportar clientes', 'Hasta 3 locales con métricas de cada uno'],
     pills: ['Tarjetas ilimitadas', 'Notificaciones ilimitadas'],
     cta: 'Activar Pro',
     highlight: true,
@@ -140,7 +140,7 @@ function PlansModal({ onClose }: { onClose: () => void }) {
         </div>
         {err && <p className="text-red-400 text-xs text-center pb-3">{err}</p>}
         <div className="pb-5 text-center">
-          <p className="text-xs text-zinc-500">¿Tenés dudas? <a href="mailto:hola@calificar.com.ar" className="text-violet-400 underline">Escribinos</a> y te ayudamos.</p>
+          <p className="text-xs text-zinc-500">¿Tenés dudas? <a href="https://wa.me/5491123867934?text=Hola!%20Tengo%20una%20consulta%20sobre%20Calificar." target="_blank" rel="noopener noreferrer" className="text-violet-400 underline">Escribinos</a> y te ayudamos.</p>
         </div>
       </div>
     </div>

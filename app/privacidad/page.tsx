@@ -59,9 +59,9 @@ export default function PrivacidadPage() {
             <h2 className="text-xl font-bold text-zinc-800 mb-2">6. Tus derechos</h2>
             <p>
               Podés solicitar el acceso, corrección o eliminación de tus datos personales en cualquier
-              momento contactándonos en{' '}
-              <a href="mailto:hola@calificar.com.ar" className="text-violet-600 underline">
-                hola@calificar.com.ar
+              momento contactándonos por{' '}
+              <a href="https://wa.me/5491123867934?text=Hola!%20Tengo%20una%20consulta%20sobre%20Calificar." target="_blank" rel="noopener noreferrer" className="text-violet-600 underline">
+                WhatsApp +54 9 11 2386-7934
               </a>
               .
             </p>
@@ -70,9 +70,9 @@ export default function PrivacidadPage() {
           <section>
             <h2 className="text-xl font-bold text-zinc-800 mb-2">7. Contacto</h2>
             <p>
-              Si tenés preguntas sobre esta política, escribinos a{' '}
-              <a href="mailto:hola@calificar.com.ar" className="text-violet-600 underline">
-                hola@calificar.com.ar
+              Si tenés preguntas sobre esta política, escribinos por{' '}
+              <a href="https://wa.me/5491123867934?text=Hola!%20Tengo%20una%20consulta%20sobre%20Calificar." target="_blank" rel="noopener noreferrer" className="text-violet-600 underline">
+                WhatsApp +54 9 11 2386-7934
               </a>
               .
             </p>

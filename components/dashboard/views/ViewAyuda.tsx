@@ -43,7 +43,7 @@ export default function ViewAyuda({ onNav, mode = 'ayuda' }: ViewAyudaProps) {
     },
     {
       q: '¿Cómo cancelo si no quiero seguir?',
-      a: 'Escribinos por WhatsApp o por email a hola@calificar.com.ar y lo cancelamos al instante, sin preguntas.',
+      a: 'Escribinos por WhatsApp y lo cancelamos al instante, sin preguntas.',
     },
   ]
 
@@ -59,7 +59,7 @@ export default function ViewAyuda({ onNav, mode = 'ayuda' }: ViewAyudaProps) {
       </p>
 
       {/* Contacto rápido */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
+      <div className="grid gap-3 mb-6">
         <a
           href="https://wa.me/5491123867934?text=Hola!%20Necesito%20ayuda%20con%20Calificar."
           target="_blank"
@@ -77,19 +77,6 @@ export default function ViewAyuda({ onNav, mode = 'ayuda' }: ViewAyudaProps) {
               WhatsApp
             </p>
             <p className="text-xs text-zinc-400 dark:text-gray-500">Respuesta en minutos</p>
-          </div>
-        </a>
-
-        <a
-          href="mailto:hola@calificar.com.ar"
-          className="bg-white dark:bg-gray-900 border border-zinc-100 dark:border-gray-800 rounded-2xl p-4 flex items-center gap-3 hover:border-violet-200 dark:hover:border-violet-800 transition-colors group"
-        >
-          <div className="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-950 flex items-center justify-center flex-shrink-0 text-lg">✉️</div>
-          <div>
-            <p className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-violet-700 dark:group-hover:text-violet-400 transition-colors">
-              Email
-            </p>
-            <p className="text-xs text-zinc-400 dark:text-gray-500">hola@calificar.com.ar</p>
           </div>
         </a>
       </div>

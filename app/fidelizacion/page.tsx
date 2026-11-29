@@ -79,7 +79,6 @@ const plans = [
       'Google Wallet y diseño completo',
       'Premios en el camino y exportar clientes',
       'Hasta 3 locales con métricas de cada uno',
-      'Soporte prioritario',
     ],
     cta: 'Empezar con Pro',
     highlight: true,
@@ -108,7 +107,7 @@ const plans = [
 
 const faqs = [
   { q: '¿El cliente necesita descargar una app?', a: 'No. La tarjeta se abre desde un link en cualquier celular. Con el plan Pro, los Android además pueden guardarla en Google Wallet.' },
-  { q: '¿Cómo suma el cliente su sello?', a: 'Hay dos formas: escanea el QR del mostrador, o abre el link de un solo uso que el negocio le manda por WhatsApp con cada pedido.' },
+  { q: '¿Cómo suma el cliente su sello?', a: 'Hay tres formas: escanea el QR del mostrador, abre el link de un solo uso que el negocio le manda por WhatsApp, o se lo cargás vos desde el panel.' },
   { q: '¿Puedo personalizar el diseño de la tarjeta?', a: 'Sí. En todos los planes subís tu logo. Con Pro además elegís plantillas, colores, íconos y fondo para que la tarjeta tenga tu identidad visual.' },
   { q: '¿Qué pasa si el cliente cambia de celular?', a: 'La tarjeta vive en la nube. La recupera con su teléfono, o con su DNI si lo cargó.' },
   { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 5 días gratis sin tarjeta de crédito.' },
@@ -284,12 +283,12 @@ export default function FidelizacionLanding() {
             </div>
 
             {/* Popups flotantes externos */}
-            <div className="max-sm:hidden absolute sm:-left-24 top-[440px] bg-violet-600 rounded-2xl p-4 shadow-[0_20px_40px_rgba(76,29,149,0.35)] border border-violet-400/50 flex flex-col z-50 transform -rotate-3 hover:scale-105 transition-transform">
+            <div className="max-sm:hidden absolute sm:-left-24 top-[440px] bg-violet-600 rounded-2xl p-4 shadow-[0_20px_40px_rgba(76,29,149,0.35)] border border-violet-400/50 flex flex-col z-10 transform -rotate-3 hover:scale-105 transition-transform">
               <span className="text-[10px] text-violet-200 font-bold uppercase tracking-wider">Sellos sumados</span>
               <span className="text-3xl font-black text-white leading-none mt-1">847</span>
             </div>
 
-            <div className="max-sm:hidden absolute sm:-right-24 top-[330px] bg-white rounded-2xl p-4 shadow-[0_20px_40px_rgba(76,29,149,0.25)] border border-zinc-200 flex flex-col z-50 transform rotate-3 hover:scale-105 transition-transform">
+            <div className="max-sm:hidden absolute sm:-right-24 top-[330px] bg-white rounded-2xl p-4 shadow-[0_20px_40px_rgba(76,29,149,0.25)] border border-zinc-200 flex flex-col z-10 transform rotate-3 hover:scale-105 transition-transform">
               <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Nuevos clientes</span>
               <span className="text-3xl font-black text-zinc-900 leading-none mt-1">+12</span>
             </div>
@@ -387,7 +386,7 @@ export default function FidelizacionLanding() {
           <div className="text-center mb-10">
             <h2 className="text-4xl font-extrabold tracking-tight text-zinc-900 mb-3">Precios simples</h2>
             <p className="text-zinc-600 text-lg">5 días gratis. Cambiá de plan o cancelá cuando quieras.</p>
-            <p className="text-sm text-violet-600 mt-2 font-medium">🇦🇷 Precios válidos únicamente para Argentina</p>
+            <p className="text-sm text-violet-600 mt-2 font-medium">Precios válidos únicamente para Argentina</p>
           </div>
 
           {/* Promo banner */}
@@ -515,7 +514,7 @@ export default function FidelizacionLanding() {
           <Link href="/" className="font-extrabold text-zinc-900">calificar</Link>
           <div className="flex gap-6 text-sm text-zinc-500">
             <Link href="/" className="hover:text-zinc-900 transition-colors">Inicio</Link>
-            <a href="mailto:hola@calificar.com.ar" className="hover:text-zinc-900 transition-colors">Contacto</a>
+            <a href="https://wa.me/5491123867934?text=Hola!%20Tengo%20una%20consulta%20sobre%20Calificar." target="_blank" rel="noopener noreferrer" className="hover:text-zinc-900 transition-colors">Contacto</a>
             <Link href="/negocio/fidelizacion" className="hover:text-zinc-900 transition-colors">Ingresar</Link>
           </div>
           <p className="text-zinc-500 text-sm">2026 Calificar</p>
