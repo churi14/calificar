@@ -2,7 +2,8 @@
  * Plan de un programa, para las APIs que tienen que respetar lo que incluye cada plan.
  */
 import { createClient } from '@supabase/supabase-js'
-import { canUse, type Feature } from '@/lib/plan-features'
+import type { Feature } from '@/lib/plan-features'
+import { canUseFor } from '@/lib/points-plans'
 
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,9 +18,10 @@ export async function getProgramPlan(programId: string): Promise<string> {
   return biz?.plan ?? 'trial'
 }
 
-/** ¿El plan del programa incluye esta función? */
+/** ¿El plan del programa incluye esta función? (sellos y puntos reparten distinto) */
 export async function programCan(programId: string, feature: Feature): Promise<boolean> {
-  return canUse(await getProgramPlan(programId), feature)
+  const { data } = await admin.from('loyalty_programs').select('type').eq('id', programId).single()
+  return canUseFor(data?.type as string | null | undefined, await getProgramPlan(programId), feature)
 }
 
 /** Respuesta estándar cuando el plan no incluye la función */

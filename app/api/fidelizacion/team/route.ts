@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifyProgramOwner } from '@/lib/business-auth'
 import { canUse, MAX_TEAM_MEMBERS } from '@/lib/plan-features'
-import { getProgramPlan, planRequiredBody } from '@/lib/program-plan'
+import { programCan, planRequiredBody } from '@/lib/program-plan'
 
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   if (!program_id) return NextResponse.json({ error: 'program_id requerido' }, { status: 400 })
   if (!(await verifyProgramOwner(req, program_id))) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  const allowed = canUse(await getProgramPlan(program_id), 'team')
+  const allowed = await programCan(program_id, 'team')
   const businessId = await businessIdOf(program_id)
   if (!businessId) return NextResponse.json({ error: 'Programa no encontrado' }, { status: 404 })
 
@@ -58,8 +58,9 @@ export async function POST(req: NextRequest) {
   const owner = await verifyProgramOwner(req, program_id)
   if (!owner) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
-  if (!canUse(await getProgramPlan(program_id), 'team')) {
-    return NextResponse.json(planRequiredBody('Ultimate'), { status: 403 })
+  if (!(await programCan(program_id, 'team'))) {
+    const { data: prog } = await admin.from('loyalty_programs').select('type').eq('id', program_id).single()
+    return NextResponse.json(planRequiredBody(prog?.type === 'points' ? 'Varios locales' : 'Ultimate'), { status: 403 })
   }
 
   const cleanEmail = String(email ?? '').trim().toLowerCase()

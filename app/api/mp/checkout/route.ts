@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { PLAN_PRICES_ARS, isBeautyType } from '@/lib/plans'
+import { POINTS_PLANS, POINTS_PRICES_ARS, type PointsPlanId } from '@/lib/points-plans'
 
 const serviceClient = createServiceClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,7 +40,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const planData = PLANS[plan as keyof typeof PLANS]
+  // ¿Es un negocio de puntos? Tiene sus propios planes y precios
+  const { data: pointsProgram, error: pointsError } = await serviceClient
+    .from('loyalty_programs')
+    .select('id, businesses!inner(owner_user_id)')
+    .eq('businesses.owner_user_id', user.id)
+    .eq('type', 'points')
+    .eq('active', true)
+    .limit(1)
+    .maybeSingle()
+  // Ante la duda no se cobra: podría salir el precio equivocado
+  if (pointsError) return NextResponse.json({ error: 'No pudimos confirmar tu plan. Probá de nuevo.' }, { status: 500 })
+
+  let planData: { name: string; price: number } = PLANS[plan as keyof typeof PLANS]
+  if (pointsProgram) {
+    const points = POINTS_PLANS.find(p => p.id === plan)
+    if (!points) return NextResponse.json({ error: 'Ese plan no está disponible para Calificar Puntos.' }, { status: 400 })
+    planData = { name: `Plan ${points.name} — Calificar Puntos`, price: POINTS_PRICES_ARS[points.id as PointsPlanId] }
+  }
   const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://calificar.com.ar'
 
   // El precio sale siempre del servidor (lib/plans.ts): no se acepta ningún monto ni descuento del cliente

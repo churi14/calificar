@@ -31,6 +31,7 @@ export async function GET(req: NextRequest) {
     .select('id, amount, purchase_amount, discount_amount, created_at, loyalty_cards(name, dni)')
     .eq('program_id', programId)
     .eq('type', 'points')
+    .or('amount.neq.0,purchase_amount.not.is.null')
     .order('created_at', { ascending: false })
     .limit(20)
   if (error) return NextResponse.json({ movements: [] })

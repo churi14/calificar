@@ -49,7 +49,7 @@ interface SidebarProps {
 const STAFF_NAV: ViewType[] = ['hoy', 'sello-rapido', 'puntos', 'clientes', 'cupones']
 
 /** Un programa de puntos por compra tiene su propio menú: nada de sellos, tarjeta de sellos ni cupones de sellos */
-export const POINTS_NAV: ViewType[] = ['puntos', 'clientes', 'push', 'cumple', 'equipo']
+export const POINTS_NAV: ViewType[] = ['puntos', 'clientes', 'cumple', 'equipo']
 
 const NAV_ITEMS: { id: ViewType; label: string; Icon: React.ElementType }[] = [
   { id: 'hoy',          label: 'Hoy',                    Icon: House },
@@ -211,6 +211,7 @@ export default function Sidebar({
           {NAV_ITEMS
             .filter(item => role === 'owner' || STAFF_NAV.includes(item.id))
             .filter(item => programType === 'points' ? POINTS_NAV.includes(item.id) : item.id !== 'puntos')
+            .map(item => programType === 'points' && item.id === 'cumple' ? { ...item, label: 'Cumpleaños' } : item)
             .map(item => item.id === 'delivery' ? { ...item, label: deliveryNavLabel(venueType) } : item)
             .map(item => {
             const isActive = active === item.id

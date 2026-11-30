@@ -6,6 +6,7 @@ import {
   DEFAULT_POINTS_RULES, cashbackPercent, cleanDni, computeSale, earnedPoints, isValidDni, pesosAvailable,
   type PointsRules,
 } from '@/lib/points'
+import { birthDateFrom, birthdayLabel, daysUntilBirthday } from '@/lib/birthdays'
 
 interface ViewPuntosProps {
   selectedProgram: string
@@ -17,9 +18,11 @@ interface ViewPuntosProps {
   canConfigure?: boolean
   /** Se llama al registrar un cliente o una compra, para actualizar la lista de clientes */
   onActivity?: () => void
+  /** Clientes que cumplen años hoy: el aviso para el comercio */
+  birthdaysToday?: string[]
 }
 
-type Customer = { id: string; name: string; dni: string; phone: string | null; points: number }
+type Customer = { id: string; name: string; dni: string; phone: string | null; points: number; birth_date?: string | null }
 type SaleDone = { customer_name: string; total: number; discount: number; to_pay: number; points_used: number; points_earned: number; balance: number; available_pesos: number }
 type Movement = { id: string; amount: number; purchase_amount: number | null; discount_amount: number | null; created_at: string; loyalty_cards: { name: string; dni: string | null } | null }
 
@@ -35,6 +38,7 @@ export default function ViewPuntos({
   branchLabel,
   canConfigure = true,
   onActivity,
+  birthdaysToday = [],
 }: ViewPuntosProps) {
   const authHeaders: HeadersInit = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
 
@@ -53,7 +57,10 @@ export default function ViewPuntos({
   const [searching, setSearching] = useState(false)
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [notFound, setNotFound] = useState(false)
-  const [reg, setReg] = useState({ name: '', phone: '' })
+  // Alta abierta desde el botón, sin haber buscado antes: el DNI se carga en el mismo formulario
+  const [manual, setManual] = useState(false)
+  const [reg, setReg] = useState({ name: '', phone: '', day: '', month: '' })
+  const [bday, setBday] = useState({ open: false, day: '', month: '' })
   const dniRef = useRef<HTMLInputElement>(null)
   const [registering, setRegistering] = useState(false)
   const [total, setTotal] = useState('')
@@ -118,8 +125,8 @@ export default function ViewPuntos({
   }
 
   function resetSale() {
-    setCustomer(null); setNotFound(false); setDni(''); setTotal(''); setMode('none'); setCustom('')
-    setDone(null); setError(''); setReg({ name: '', phone: '' })
+    setCustomer(null); setNotFound(false); setManual(false); setDni(''); setTotal(''); setMode('none'); setCustom('')
+    setDone(null); setError(''); setReg({ name: '', phone: '', day: '', month: '' }); setBday({ open: false, day: '', month: '' })
     // Listo para el siguiente de la fila
     setTimeout(() => dniRef.current?.focus(), 0)
   }
@@ -141,18 +148,23 @@ export default function ViewPuntos({
   /** Alta en la caja: si ya cargó el total, registra al cliente y suma la compra en el mismo paso */
   async function register(e: React.FormEvent) {
     e.preventDefault()
+    if (!isValidDni(cleanDni(dni))) { setError('El DNI tiene que tener 7 u 8 números.'); return }
+    const birth = reg.day || reg.month ? birthDateFrom(reg.day, reg.month) : undefined
+    if (birth === null) { setError('Revisá el día y el mes del cumpleaños.'); return }
     setRegistering(true); setError('')
     const [first, ...rest] = reg.name.trim().split(/\s+/)
     const r = await fetch('/api/fidelizacion/points/customer', {
       method: 'POST', headers: authHeaders,
-      body: JSON.stringify({ program_id: selectedProgram, first_name: first, last_name: rest.join(' '), dni: cleanDni(dni), phone: reg.phone }),
+      body: JSON.stringify({ program_id: selectedProgram, first_name: first, last_name: rest.join(' '), dni: cleanDni(dni), phone: reg.phone, birth_date: birth, branch_id: branchId }),
     })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setRegistering(false); setError(d.error ?? 'No se pudo registrar'); return }
-    setNotFound(false)
+    setNotFound(false); setManual(false)
     onActivity?.()
     const amount = Number(total.replace(',', '.'))
-    if (amount > 0) await sendSale(d.customer, amount, 0)
+    // Si ya existía no se suma sola: primero que vea de quién es
+    if (d.already) { setCustomer(d.customer); setError(`Ya estaba registrado como ${d.customer.name}. Revisá que sea y confirmá la compra.`) }
+    else if (amount > 0) await sendSale(d.customer, amount, 0)
     else setCustomer(d.customer)
     setRegistering(false)
   }
@@ -179,6 +191,26 @@ export default function ViewPuntos({
     setCustomer(null)
     loadMovements()
     onActivity?.()
+  }
+
+  async function saveBirthday() {
+    if (!customer) return
+    const birth = birthDateFrom(bday.day, bday.month)
+    if (!birth) { setError('Revisá el día y el mes del cumpleaños.'); return }
+    setError('')
+    const r = await fetch('/api/fidelizacion/points/customer', {
+      method: 'PATCH', headers: authHeaders,
+      body: JSON.stringify({ program_id: selectedProgram, card_id: customer.id, birth_date: birth }),
+    })
+    if (!r.ok) { setError('No se pudo guardar el cumpleaños.'); return }
+    setCustomer({ ...customer, birth_date: birth })
+    setBday({ open: false, day: '', month: '' })
+    onActivity?.()
+  }
+
+  function startRegister() {
+    resetSale()
+    setNotFound(true); setManual(true)
   }
 
   async function confirmSale() {
@@ -230,6 +262,12 @@ export default function ViewPuntos({
         </p>
       )}
 
+      {birthdaysToday.length > 0 && (
+        <p role="status" className="mb-6 rounded-2xl border border-pink-200 bg-pink-50 px-5 py-4 text-sm text-pink-900">
+          🎂 <b>Hoy {birthdaysToday.length === 1 ? 'cumple' : 'cumplen'}: {birthdaysToday.join(', ')}.</b> Si pasa a comprar, ofrecele algo.
+        </p>
+      )}
+
       <div className="grid lg:grid-cols-2 gap-8 items-start">
         {/* ── Caja ── */}
         <div className="rounded-2xl border border-zinc-200 bg-white p-5">
@@ -266,34 +304,54 @@ export default function ViewPuntos({
             </div>
           ) : (
             <>
-              <p className="text-sm text-zinc-500 mb-4">Pedile el DNI. El cliente no necesita celular ni QR.</p>
-              <form onSubmit={search} className="flex gap-2">
-                <input
-                  ref={dniRef}
-                  autoFocus
-                  value={dni}
-                  onChange={e => { setDni(e.target.value); setNotFound(false); setCustomer(null); setTotal('') }}
-                  inputMode="numeric"
-                  placeholder="DNI del cliente"
-                  aria-label="DNI del cliente"
-                  className={`${inputCls} text-lg font-medium`}
-                />
-                <button
-                  type="submit"
-                  disabled={searching}
-                  className="px-5 rounded-xl text-sm font-bold text-white disabled:opacity-60 shrink-0"
-                  style={{ background: '#7C3AED' }}
-                >
-                  {searching ? 'Buscando…' : 'Buscar'}
-                </button>
-              </form>
+              {!manual && (
+                <>
+                <p className="text-sm text-zinc-500 mb-4">Pedile el DNI. El cliente no necesita celular ni QR.</p>
+                <form onSubmit={search} className="flex gap-2">
+                  <input
+                    ref={dniRef}
+                    autoFocus
+                    value={dni}
+                    onChange={e => { setDni(e.target.value); setNotFound(false); setCustomer(null); setTotal('') }}
+                    inputMode="numeric"
+                    placeholder="DNI del cliente"
+                    aria-label="DNI del cliente"
+                    className={`${inputCls} text-lg font-medium`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={searching}
+                    className="px-5 rounded-xl text-sm font-bold text-white disabled:opacity-60 shrink-0"
+                    style={{ background: '#7C3AED' }}
+                  >
+                    {searching ? 'Buscando…' : 'Buscar'}
+                  </button>
+                </form>
+
+                  {!notFound && !customer && (
+                    <button
+                      type="button"
+                      onClick={startRegister}
+                      className="mt-3 w-full py-3 rounded-xl border-2 border-dashed border-violet-300 text-sm font-bold text-violet-700 hover:bg-violet-50 transition-colors"
+                    >
+                      + Registrar cliente nuevo
+                    </button>
+                  )}
+                </>
+              )}
 
               {/* Cliente nuevo: nombre y, si quiere, la compra, todo en un paso */}
               {notFound && (
                 <form onSubmit={register} className="mt-4 rounded-2xl border border-violet-200 bg-violet-50 p-4">
-                  <p className="text-sm font-bold text-zinc-900 mb-3">Cliente nuevo · DNI {cleanDni(dni)}</p>
+                  <p className="text-sm font-bold text-zinc-900 mb-3">{manual ? 'Cliente nuevo' : `Cliente nuevo · DNI ${cleanDni(dni)}`}</p>
+                  {manual && (
+                    <>
+                      <label className={labelCls} htmlFor="pt-new-dni">DNI</label>
+                      <input id="pt-new-dni" required autoFocus value={dni} onChange={e => setDni(e.target.value)} inputMode="numeric" placeholder="Ej: 30123456" className={`${inputCls} text-lg mb-3`} />
+                    </>
+                  )}
                   <label className={labelCls} htmlFor="pt-name">Nombre</label>
-                  <input id="pt-name" required autoFocus value={reg.name} onChange={e => setReg(r => ({ ...r, name: e.target.value }))} placeholder="Ej: Rosa Gómez" className={`${inputCls} text-lg`} />
+                  <input id="pt-name" required autoFocus={!manual} value={reg.name} onChange={e => setReg(r => ({ ...r, name: e.target.value }))} placeholder="Ej: Rosa Gómez" className={`${inputCls} text-lg`} />
 
                   <label className={`${labelCls} mt-3`} htmlFor="pt-new-total">Total de la compra</label>
                   <div className="relative">
@@ -301,8 +359,20 @@ export default function ViewPuntos({
                     <input id="pt-new-total" value={total} onChange={e => setTotal(e.target.value.replace(/[^\d.,]/g, ''))} inputMode="decimal" placeholder="0" className={`${inputCls} pl-9 text-lg font-medium`} />
                   </div>
 
-                  <label className={`${labelCls} mt-3`} htmlFor="pt-phone">Celular (opcional)</label>
-                  <input id="pt-phone" type="tel" inputMode="tel" value={reg.phone} onChange={e => setReg(r => ({ ...r, phone: e.target.value }))} placeholder="Si lo quiere dejar" className={inputCls} />
+                  <div className="grid grid-cols-2 gap-3 mt-3">
+                    <div>
+                      <p className={labelCls}>Cumpleaños (opcional)</p>
+                      <div className="flex items-center gap-1">
+                        <input aria-label="Día de cumpleaños" value={reg.day} onChange={e => setReg(r => ({ ...r, day: e.target.value.replace(/\D/g, '').slice(0, 2) }))} inputMode="numeric" placeholder="Día" className={`${inputCls} text-center`} />
+                        <span className="text-zinc-400">/</span>
+                        <input aria-label="Mes de cumpleaños" value={reg.month} onChange={e => setReg(r => ({ ...r, month: e.target.value.replace(/\D/g, '').slice(0, 2) }))} inputMode="numeric" placeholder="Mes" className={`${inputCls} text-center`} />
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelCls} htmlFor="pt-phone">Celular (opcional)</label>
+                      <input id="pt-phone" type="tel" inputMode="tel" value={reg.phone} onChange={e => setReg(r => ({ ...r, phone: e.target.value }))} placeholder="Si lo deja" className={inputCls} />
+                    </div>
+                  </div>
 
                   <button type="submit" disabled={registering || !reg.name.trim()} className="mt-4 w-full py-4 rounded-2xl text-base font-extrabold text-white disabled:opacity-40" style={{ background: '#7C3AED' }}>
                     {registering
@@ -310,6 +380,9 @@ export default function ViewPuntos({
                       : Number(total.replace(',', '.')) > 0
                         ? `Registrar y sumar ${pts(earnedPoints(Number(total.replace(',', '.')), rules))}`
                         : 'Registrar'}
+                  </button>
+                  <button type="button" onClick={resetSale} className="mt-2 w-full py-2 text-xs font-semibold text-zinc-500 hover:text-zinc-700">
+                    Cancelar
                   </button>
                 </form>
               )}
@@ -327,6 +400,24 @@ export default function ViewPuntos({
                       <p className="text-violet-600 text-xs">de descuento · {pts(balance)}</p>
                     </div>
                   </div>
+
+                  {customer.birth_date ? (
+                    daysUntilBirthday(customer.birth_date) === 0 ? (
+                      <p role="status" className="mt-3 rounded-2xl bg-pink-500 px-4 py-3 text-center text-sm font-extrabold text-white">🎂 ¡Hoy cumple años! Ofrecele algo.</p>
+                    ) : daysUntilBirthday(customer.birth_date)! <= 7 ? (
+                      <p className="mt-3 rounded-xl bg-pink-50 px-4 py-2 text-xs font-semibold text-pink-800">🎂 Cumple el {birthdayLabel(customer.birth_date)}</p>
+                    ) : null
+                  ) : bday.open ? (
+                    <div className="mt-3 flex items-center gap-2">
+                      <input aria-label="Día de cumpleaños" autoFocus value={bday.day} onChange={e => setBday(b => ({ ...b, day: e.target.value.replace(/\D/g, '').slice(0, 2) }))} inputMode="numeric" placeholder="Día" className={`${inputCls} text-center w-20`} />
+                      <input aria-label="Mes de cumpleaños" value={bday.month} onChange={e => setBday(b => ({ ...b, month: e.target.value.replace(/\D/g, '').slice(0, 2) }))} inputMode="numeric" placeholder="Mes" className={`${inputCls} text-center w-20`} />
+                      <button type="button" onClick={saveBirthday} className="rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white">Guardar</button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setBday(b => ({ ...b, open: true }))} className="mt-2 text-xs font-semibold text-violet-600 hover:text-violet-800">
+                      + Anotar su cumpleaños
+                    </button>
+                  )}
 
                   <label className={`${labelCls} mt-4`} htmlFor="pt-total">Total de la compra</label>
                   <div className="relative">

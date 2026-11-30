@@ -25,6 +25,7 @@ export interface PointsCustomer {
   dni: string
   phone: string | null
   points: number
+  birth_date: string | null
 }
 
 const toCustomer = (c: Record<string, unknown>): PointsCustomer => ({
@@ -33,6 +34,7 @@ const toCustomer = (c: Record<string, unknown>): PointsCustomer => ({
   dni: String(c.dni ?? ''),
   phone: (c.phone as string | null) ?? null,
   points: Number(c.points ?? 0),
+  birth_date: (c.birth_date as string | null) ?? null,
 })
 
 /** Cliente activo de un programa por DNI (null si no está) */
@@ -41,7 +43,7 @@ export async function findCustomerByDni(programId: string, rawDni: unknown): Pro
   if (!isValidDni(dni)) return null
   const { data } = await admin
     .from('loyalty_cards')
-    .select('id, name, dni, phone, points')
+    .select('id, name, dni, phone, points, birth_date')
     .eq('program_id', programId)
     .eq('dni', dni)
     .eq('active', true)
@@ -94,7 +96,7 @@ export async function registerPointsCustomer(programId: string, input: {
   const { data: byPhone } = phone
     ? await admin
         .from('loyalty_cards')
-        .select('id, name, dni, phone, points, active')
+        .select('id, name, dni, phone, points, birth_date, active')
         .eq('program_id', programId)
         .eq('phone', phone)
         .maybeSingle()
@@ -112,7 +114,7 @@ export async function registerPointsCustomer(programId: string, input: {
       .from('loyalty_cards')
       .update({ dni, name, active: true, ...(birth ? { birth_date: birth } : {}) })
       .eq('id', byPhone.id)
-      .select('id, name, dni, phone, points')
+      .select('id, name, dni, phone, points, birth_date')
       .single()
     if (error || !updated) return { ok: false, status: 500, error: 'No se pudo guardar el cliente.' }
     return { ok: true, customer: toCustomer(updated), already: false }
@@ -132,7 +134,7 @@ export async function registerPointsCustomer(programId: string, input: {
       active: true,
       ref_code: generateRefCode(),
     })
-    .select('id, name, dni, phone, points')
+    .select('id, name, dni, phone, points, birth_date')
     .single()
   if (error || !card) return { ok: false, status: 500, error: 'No se pudo registrar el cliente.' }
   return { ok: true, customer: toCustomer(card), already: false }

@@ -113,7 +113,7 @@ export function PhonePointsPreview() {
 
 export const pointsSteps = [
   { num: '01', title: 'Definís tus reglas', desc: 'Elegís cuántos puntos suma cada $ gastado y cuánto descuento vale cada tanto de puntos.' },
-  { num: '02', title: 'El cliente se registra', desc: 'En el mostrador o con tu QR: nombre, apellido, DNI y celular. Con el DNI no se pierde su historial.' },
+  { num: '02', title: 'El cliente se registra', desc: 'En la caja alcanza con DNI y nombre. No necesita celular ni QR.' },
   { num: '03', title: 'Sumás sus puntos al cobrar', desc: 'Buscás al cliente por DNI desde tu celular o tu compu, cargás el total y se suman solos.' },
   { num: '04', title: 'Usa su descuento', desc: 'Ves cuánto tiene acumulado, elegís usarlo todo o una parte, y el sistema te dice cuánto cobrar.' },
 ]
@@ -123,12 +123,12 @@ export const pointsFeatures = [
   { icon: '🔎', title: 'Cliente por DNI', desc: 'Lo encontrás en segundos, sin tarjetas ni apps. El DNI evita duplicados y pérdida de registros.' },
   { icon: '♾️', title: 'Sin tope ni vencimiento', desc: 'Los puntos se van acumulando todo el tiempo que el cliente siga comprando.' },
   { icon: '📲', title: 'QR propio de registro', desc: 'El cliente se anota solo con su celular y después mira cuánto descuento lleva acumulado.' },
-  { icon: '🎂', title: 'Cumpleaños y avisos', desc: 'Mandá un saludo o una promo a todos tus clientes directo al celular.' },
+  { icon: '🎂', title: 'Aviso de cumpleaños', desc: 'La caja te avisa cuando un cliente cumple años, así le ofrecés algo. Aunque no use el celular.' },
   { icon: '📊', title: 'Panel de gestión', desc: 'Ves compras, puntos y descuentos usados desde el celular o la compu, con tu equipo.' },
 ]
 
 export const pointsFaqs = [
-  { q: '¿El cliente necesita descargar una app?', a: 'No. Con el QR se registra desde el navegador de su celular, y en la caja alcanza con decir su DNI.' },
+  { q: '¿El cliente necesita descargar una app?', a: 'No. Ni siquiera necesita celular: en la caja alcanza con decir su DNI.' },
   { q: '¿Necesito posnet o un sistema de caja?', a: 'No. Vos cargás el total de la compra en el panel, desde el celular o la compu, y el sistema te dice cuánto cobrar con el descuento aplicado.' },
   { q: '¿Cómo se define cuánto vale cada punto?', a: 'Lo configurás vos: cada cuántos pesos de compra suma puntos y cuántos puntos hacen falta para cada descuento. Podés cambiarlo cuando quieras.' },
   { q: '¿Se puede usar solo una parte de lo acumulado?', a: 'Sí. En cada compra elegís usar todo el descuento, nada, o el monto que quieras, y el resto queda para la próxima.' },

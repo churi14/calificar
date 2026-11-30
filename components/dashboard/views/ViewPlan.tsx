@@ -2,6 +2,7 @@
 
 import { PLAN_PRICES_ARS, fmtARS, isBeautyType } from '@/lib/plans'
 import React, { useState } from 'react'
+import { POINTS_PLANS, POINTS_PRICES_ARS } from '@/lib/points-plans'
 
 // ── planes ────────────────────────────────────────────────────────────────────
 const BEAUTY_PLAN = {
@@ -88,13 +89,22 @@ interface ViewPlanProps {
   planExpiresAt?: string | null
   /** Tipo de negocio: los salones ven el plan Beauty en lugar de Starter */
   businessType?: string
+  /** 'points' muestra los dos planes de Calificar Puntos */
+  programType?: string | null
 }
 
 // ── componente ────────────────────────────────────────────────────────────────
-export default function ViewPlan({ onNav, plan = 'trial', planExpiresAt = null, businessType }: ViewPlanProps) {
-  const plansToShow = isBeautyType(businessType) ? [BEAUTY_PLAN, ...VIEW_PLANS.filter(p => p.id !== 'starter')] : VIEW_PLANS
+export default function ViewPlan({ onNav, plan = 'trial', planExpiresAt = null, businessType, programType }: ViewPlanProps) {
+  const isPoints = programType === 'points'
+  const pointsPlans = POINTS_PLANS.map(p => ({
+    id: p.id as string, name: p.name, price: fmtARS(POINTS_PRICES_ARS[p.id]), period: 'ARS/mes', desc: p.desc,
+    color: '#7C3AED', badge: null as string | null, features: p.features,
+  }))
+  const plansToShow = isPoints ? pointsPlans : isBeautyType(businessType) ? [BEAUTY_PLAN, ...VIEW_PLANS.filter(p => p.id !== 'starter')] : VIEW_PLANS
   const planExpired = !!(planExpiresAt && new Date(planExpiresAt) < new Date())
-  const planNames: Record<string, string> = { beauty: 'Beauty', starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate', gifted: 'Ultimate (regalo)' }
+  const planNames: Record<string, string> = isPoints
+    ? { starter: 'Almacén', pro: 'Varios locales', ultimate: 'Varios locales', gifted: 'Todo incluido (regalo)' }
+    : { beauty: 'Beauty', starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate', gifted: 'Ultimate (regalo)' }
   const isPaidPlan = plan in planNames && !planExpired
 
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
@@ -129,7 +139,7 @@ export default function ViewPlan({ onNav, plan = 'trial', planExpiresAt = null, 
             : 'Estás en el período de prueba gratuita. Elegí el plan que mejor se adapta a tu negocio.'}
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div className={`grid grid-cols-1 gap-4 mb-6 ${isPoints ? 'sm:grid-cols-2 max-w-3xl' : 'sm:grid-cols-3'}`}>
         {plansToShow.map(plan => (
           <div
             key={plan.id}
@@ -168,14 +178,14 @@ export default function ViewPlan({ onNav, plan = 'trial', planExpiresAt = null, 
             >
               {loadingPlan === plan.id ? 'Redirigiendo...' : `Pasarme a ${plan.name}`}
             </button>
-            <a
+            {!isPoints && <a
               href={`/fidelizacion/precios#${plan.id}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-center text-xs text-violet-500 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 transition-colors"
             >
               Ver qué incluye {plan.name} ↗
-            </a>
+            </a>}
           </div>
         ))}
       </div>
@@ -197,7 +207,7 @@ export default function ViewPlan({ onNav, plan = 'trial', planExpiresAt = null, 
       </div>
 
       {/* Locales extra: solo en Pro */}
-      {plan === 'pro' && (
+      {plan === 'pro' && !isPoints && (
         <div className="bg-white dark:bg-gray-900 border border-zinc-100 dark:border-gray-800 rounded-2xl p-5 mb-4">
           <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 dark:text-gray-500 mb-3">¿TENÉS MÁS DE 3 LOCALES?</p>
           <p className="text-sm text-zinc-600 dark:text-gray-400 mb-3">

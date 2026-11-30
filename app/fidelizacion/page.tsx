@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import PhoneCardPreview from '@/components/landing/PhoneCardPreview'
+import { POINTS_PLANS, POINTS_PRICES_ARS } from '@/lib/points-plans'
 import { ProductSelector, PhonePointsPreview, productAnimationCss, pointsSteps, pointsFeatures, pointsFaqs, type Product } from '@/components/landing/PointsLanding'
 import RoiCalculator from '@/components/roi/RoiCalculator'
 
@@ -153,7 +154,7 @@ export default function FidelizacionLanding() {
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-600">
             <a href="#como-funciona" className="hover:text-zinc-900 transition-colors">Cómo funciona</a>
             <a href="#funcionalidades" className="hover:text-zinc-900 transition-colors">Funcionalidades</a>
-            {!isPuntos && <a href="#precios" className="hover:text-zinc-900 transition-colors">Precios</a>}
+            <a href="#precios" className="hover:text-zinc-900 transition-colors">Precios</a>
           </div>
           <div className="flex items-center gap-3">
             {/* Servicios: todo lo que ofrece Calificar */}
@@ -419,6 +420,35 @@ export default function FidelizacionLanding() {
           </p>
         </div>
       </section>
+
+      {/* PRECIOS DE PUNTOS */}
+      {isPuntos && (
+        <section id="precios" className="py-24" style={{ background: '#FAF7FF' }}>
+          <div className="max-w-3xl mx-auto px-6">
+            <div className="text-center mb-10">
+              <h2 className="text-4xl font-extrabold tracking-tight text-zinc-900 mb-3">Dos planes y listo</h2>
+              <p className="text-zinc-600 text-lg">Probalo gratis. Cambiá de plan o cancelá cuando quieras.</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-5">
+              {POINTS_PLANS.map(plan => (
+                <div key={plan.id} className="rounded-3xl p-7 flex flex-col bg-white border border-violet-200 text-zinc-900">
+                  <h3 className="text-2xl font-extrabold">{plan.name}</h3>
+                  <p className="text-sm text-zinc-500 mb-3">{plan.desc}</p>
+                  <p className="mb-4"><span className="text-4xl font-extrabold">${POINTS_PRICES_ARS[plan.id].toLocaleString('es-AR')}</span> <span className="text-sm text-zinc-500">ARS / mes</span></p>
+                  <ul className="space-y-2 mb-6 flex-1">
+                    {plan.features.map(f => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-zinc-600"><span className="text-violet-500 font-bold">✓</span> {f}</li>
+                    ))}
+                  </ul>
+                  <Link href={`/fidelizacion/onboarding/puntos?plan=${plan.id}`} className="block text-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 rounded-2xl text-sm">
+                    Empezar con {plan.name}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* PRECIOS */}
       <section id="precios" className={`py-24 ${isPuntos ? 'hidden' : ''}`} style={{ background: '#FAF7FF' }}>

@@ -47,7 +47,7 @@ export default function NewBranchModal({ accessToken, programId, onClose, onCrea
       <form onSubmit={create} className="w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl p-6 shadow-2xl">
         <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white mb-1">Nueva sucursal</h2>
         <p className="text-sm text-zinc-500 dark:text-gray-400 mb-5">
-          La tarjeta del cliente es la misma en todas tus sucursales. Cada sucursal tiene su propio QR y sus propias métricas.
+          Tus clientes son los mismos en todos los locales y vos ves lo que pasa en cada uno.
         </p>
 
         <label className="text-xs font-semibold text-zinc-600 dark:text-gray-300 block mb-1.5">Nombre de la sucursal</label>

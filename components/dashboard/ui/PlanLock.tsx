@@ -5,7 +5,7 @@ import React from 'react'
 /** Cartel de "esta función es de otro plan", con botón para ver los planes */
 export default function PlanLock({ title, minPlan, children, onSeePlans }: {
   title: string
-  minPlan: 'Pro' | 'Ultimate'
+  minPlan: string
   children?: React.ReactNode
   onSeePlans: () => void
 }) {

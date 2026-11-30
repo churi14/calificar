@@ -5,6 +5,10 @@ import { createClient as createSupabaseClient } from '@/lib/supabase/client'
 import { Sun, Moon } from '@phosphor-icons/react'
 import { maxLocales } from '@/lib/plans'
 import { canUse } from '@/lib/plan-features'
+import { canUseFor } from '@/lib/points-plans'
+import { daysUntilBirthday } from '@/lib/birthdays'
+import ViewClientesPuntos from '@/components/dashboard/views/ViewClientesPuntos'
+import ViewCumplePuntos from '@/components/dashboard/views/ViewCumplePuntos'
 import type { Audience } from '@/lib/audience-types'
 import { planState, planDaysLeft } from '@/lib/plan-status'
 
@@ -318,6 +322,12 @@ export default function NegocioDashboard() {
     selectBranch(branch.id)
     setActiveNav('imprimir')
     setShowNewBranch(false)
+    if (isPointsProgram) {
+      setActiveNav('puntos')
+      setBranchNotice(`¡Local "${branch.name}" creado! Elegilo en el menú: las compras que cargues quedan en ese local y los puntos valen en todos.`)
+      setTimeout(() => setBranchNotice(''), 10000)
+      return
+    }
     setBranchNotice(`¡Sucursal "${branch.name}" creada! Imprimí su QR desde acá: los sellos que se den con ese QR cuentan en esta sucursal.`)
     setTimeout(() => setBranchNotice(''), 10000)
   }
@@ -333,7 +343,7 @@ export default function NegocioDashboard() {
   // Cada tipo de programa tiene sus propias pantallas: si quedó abierta una que no le corresponde, se pasa a la que sí
   useEffect(() => {
     if (!program) return
-    const salesOnly: ViewType[] = ['hoy', 'sello-rapido', 'tarjeta', 'delivery', 'cupones', 'proximidad', 'reactivacion', 'insights', 'reseñas', 'referencias', 'ruleta', 'metricas', 'calculadora', 'imprimir']
+    const salesOnly: ViewType[] = ['hoy', 'sello-rapido', 'tarjeta', 'delivery', 'cupones', 'push', 'proximidad', 'reactivacion', 'insights', 'reseñas', 'referencias', 'ruleta', 'metricas', 'calculadora', 'imprimir']
     if (isPointsProgram && salesOnly.includes(activeNav)) setActiveNav('puntos')
     if (!isPointsProgram && activeNav === 'puntos') setActiveNav('hoy')
   }, [program?.id, isPointsProgram]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -568,6 +578,7 @@ export default function NegocioDashboard() {
             branchId={selectedBranch}
             branchLabel={branches.length > 0 ? currentBranchLabel : undefined}
             canConfigure={(program?.role ?? 'owner') === 'owner'}
+            birthdaysToday={cards.filter(c => daysUntilBirthday(c.birth_date) === 0).map(c => c.name)}
             onActivity={async () => {
               const r = await fetch(`/api/fidelizacion/admin/clients?program_id=${selectedProgram}`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} })
               const d = await r.json()
@@ -581,7 +592,12 @@ export default function NegocioDashboard() {
             plan={businessPlan} planExpiresAt={planExpiresAt}
             stats={stats} />
         )}
-        {activeNav === 'clientes' && (
+        {activeNav === 'clientes' && isPointsProgram && selectedProgram && (
+          <ViewClientesPuntos program={program} selectedProgram={selectedProgram} accessToken={accessToken}
+            branches={branchOptions} currentBranch={selectedBranch ?? 'main'} isOwner={(program?.role ?? 'owner') === 'owner'}
+            onClientDeleted={(cardId: string) => setCards(prev => prev.filter(c => c.id !== cardId))} />
+        )}
+        {activeNav === 'clientes' && !isPointsProgram && (
           <ViewClientes cards={cards} program={program} selectedProgram={selectedProgram}
             loading={loading} manualStamp={(id: string, name: string) => setStampModal({ cardId: id, name })}
             accessToken={accessToken}
@@ -616,7 +632,8 @@ export default function NegocioDashboard() {
             notifSending={notifSending} notifSent={notifSent} sendNotif={sendNotif}
             accessToken={accessToken} />
         )}
-        {activeNav === 'cumple' && (
+        {activeNav === 'cumple' && isPointsProgram && <ViewCumplePuntos cards={cards} />}
+        {activeNav === 'cumple' && !isPointsProgram && (
           <ViewCumple selectedProgram={selectedProgram} cards={cards} isPro={canUse(businessPlan, 'birthday')} accessToken={accessToken} />
         )}
         {activeNav === 'reactivacion' && (
@@ -640,12 +657,12 @@ export default function NegocioDashboard() {
         {activeNav === 'dominio' && (
           <ViewDominioPersonalizado selectedProgram={selectedProgram} accessToken={accessToken} />
         )}
-        {activeNav === 'equipo' && !canUse(businessPlan, 'team') && (
-          <PlanLock title="Equipo" minPlan="Ultimate" onSeePlans={() => setActiveNav('plan')}>
+        {activeNav === 'equipo' && !canUseFor(program?.type, businessPlan, 'team') && (
+          <PlanLock title="Equipo" minPlan={isPointsProgram ? 'Varios locales' : 'Ultimate'} onSeePlans={() => setActiveNav('plan')}>
             Sumá a tus empleados para que cada uno entre con su propio email y dé sellos sin usar tu contraseña. Está incluido en el plan Ultimate.
           </PlanLock>
         )}
-        {activeNav === 'equipo' && canUse(businessPlan, 'team') && (
+        {activeNav === 'equipo' && canUseFor(program?.type, businessPlan, 'team') && (
           <ViewEquipo selectedProgram={selectedProgram} accessToken={accessToken}
             branches={branches.map(b => ({ id: b.id, label: b.name }))} />
         )}
@@ -666,6 +683,7 @@ export default function NegocioDashboard() {
         )}
         {activeNav === 'plan' && (
           <ViewPlan onNav={(id) => setActiveNav(id as ViewType)}
+            programType={program?.type}
             plan={businessPlan} planExpiresAt={planExpiresAt} businessType={businessType} />
         )}
         {activeNav === 'ayuda' && <ViewAyuda onNav={(id) => setActiveNav(id as ViewType)} />}
