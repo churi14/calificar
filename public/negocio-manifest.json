@@ -4,7 +4,7 @@
   "short_name": "Calificar",
   "description": "El panel de tu programa de fidelidad",
   "start_url": "/negocio/fidelizacion",
-  "scope": "/",
+  "scope": "/negocio/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#7C3AED",
