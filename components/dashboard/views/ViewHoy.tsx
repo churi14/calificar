@@ -9,6 +9,7 @@ import {
 import type { Program, Card, Transaction, Stats, PushLog } from '@/types/dashboard'
 import { PLAN_PRICES_ARS } from '@/lib/plans'
 import { planDaysLeft } from '@/lib/plan-status'
+import { InstallAppButton } from '@/components/negocio/InstallApp'
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 interface ViewHoyProps {
@@ -283,6 +284,8 @@ export default function ViewHoy({
             <QrCode size={20} weight="bold" /> Escanear cliente
           </button>
         </div>
+
+        <InstallAppButton />
 
         {/* Banner trial */}
         {trialDaysLeft !== null && (
