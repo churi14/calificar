@@ -42,6 +42,8 @@ export default function ViewPuntos({
   birthdaysToday = [],
 }: ViewPuntosProps) {
   const till = useContext(TillContext)
+  // Con caja integrada las reglas y el QR se guardan plegados: ahí mandan la caja y las ventas
+  const [showSettings, setShowSettings] = useState(false)
   const authHeaders: HeadersInit = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
 
   // ── Reglas ──
@@ -504,7 +506,16 @@ export default function ViewPuntos({
 
         {/* ── Derecha: reglas, QR y movimientos ── */}
         <div className="space-y-6">
-          {canConfigure && (
+          {till && (
+            <>
+              <till.Records local={branchLabel ?? 'Principal'} />
+              <button type="button" onClick={() => setShowSettings(v => !v)} aria-expanded={showSettings} className="w-full rounded-2xl border border-zinc-200 bg-white py-3 text-sm font-semibold text-zinc-600 hover:bg-zinc-50">
+                {showSettings ? 'Ocultar reglas de puntos y QR' : 'Reglas de puntos y QR'}
+              </button>
+            </>
+          )}
+
+          {canConfigure && (!till || showSettings) && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -569,7 +580,7 @@ export default function ViewPuntos({
             </div>
           )}
 
-          {rules.enabled && (
+          {rules.enabled && (!till || showSettings) && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
               <div className="flex items-center gap-4">
                 <img
@@ -597,7 +608,7 @@ export default function ViewPuntos({
             </div>
           )}
 
-          {movements.length > 0 && (
+          {!till && movements.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
               <h3 className="font-bold text-zinc-900 mb-3">Últimos movimientos</h3>
               <ul className="divide-y divide-zinc-100">
@@ -622,8 +633,6 @@ export default function ViewPuntos({
           )}
         </div>
       </div>
-
-      {till && <till.Records local={branchLabel ?? 'Principal'} />}
 
       {/* QR ampliado */}
       {zoom && (
