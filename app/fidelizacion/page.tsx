@@ -115,6 +115,9 @@ const faqs = [
   { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 14 días gratis sin tarjeta de crédito.' },
 ]
 
+/** Cada cuánto alterna el selector entre Sellos y Puntos */
+const AUTOPLAY_MS = 7000
+
 export default function FidelizacionLanding() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [svcOpen, setSvcOpen] = useState(false)
@@ -130,15 +133,29 @@ export default function FidelizacionLanding() {
     if (window.location.hash === '#puntos') { setSelected('puntos'); setProduct('puntos') }
     return () => { if (swapTimer.current) clearTimeout(swapTimer.current) }
   }, [])
-  function chooseProduct(p: Product) {
-    if (p === selected) return
+  function showProduct(p: Product) {
     setSelected(p)
     setFading(true)
     setOpenFaq(null)
-    window.history.replaceState(null, '', window.location.pathname + window.location.search + (p === 'puntos' ? '#puntos' : ''))
     if (swapTimer.current) clearTimeout(swapTimer.current)
     swapTimer.current = setTimeout(() => { setProduct(p); setFading(false) }, 240)
   }
+  function chooseProduct(p: Product) {
+    setAutoplay(false) // ya eligió: no se le cambia más
+    if (p === selected) return
+    showProduct(p)
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + (p === 'puntos' ? '#puntos' : ''))
+  }
+  // Alterna solo hasta que toquen el selector. Solo arriba de todo: si ya está leyendo más abajo, cambiar
+  // le movería funciones y precios. Tampoco con la pestaña oculta ni si pidió menos animaciones.
+  const [autoplay, setAutoplay] = useState(true)
+  useEffect(() => {
+    if (!autoplay || window.location.hash === '#puntos' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setInterval(() => {
+      if (window.scrollY < 80 && !document.hidden) showProduct(selected === 'sellos' ? 'puntos' : 'sellos')
+    }, AUTOPLAY_MS)
+    return () => clearInterval(timer)
+  }, [autoplay, selected]) // eslint-disable-line react-hooks/exhaustive-deps
   const faqList = isPuntos ? pointsFaqs : faqs
 
   return (
@@ -240,7 +257,7 @@ export default function FidelizacionLanding() {
             </h1>
             <p className="text-zinc-600 text-lg leading-relaxed mb-8 max-w-md">
               {isPuntos
-                ? 'Para minimercados, despensas y kioscos: cada peso que gastan suma puntos que se usan como descuento en su próxima compra. Sin posnet: buscás al cliente por DNI y cobrás con el descuento aplicado.'
+                ? 'Para minimercados, despensas y kioscos: tus clientes suman puntos con cada compra y los usan como descuento. Empezá solo con el DNI, o sumá la caja para registrar tus ventas.'
                 : 'Reemplazá las tarjetitas de papel con una tarjeta digital en el celular de tus clientes. Sellos por QR y premios automáticos.'}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">

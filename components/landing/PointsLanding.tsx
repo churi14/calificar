@@ -119,17 +119,20 @@ export const pointsSteps = [
 ]
 
 export const pointsFeatures = [
-  { icon: '🧾', title: 'Descuento en pesos', desc: 'Los puntos se usan como plata sobre el total de la compra. Ideal si no tenés posnet ni sistema de caja.' },
+  { icon: '🧾', title: 'Descuento en pesos', desc: 'Los puntos se usan como plata sobre el total de la compra. No necesitás posnet ni cambiar cómo cobrás.' },
   { icon: '🔎', title: 'Cliente por DNI', desc: 'Lo encontrás en segundos, sin tarjetas ni apps. El DNI evita duplicados y pérdida de registros.' },
   { icon: '♾️', title: 'Sin tope ni vencimiento', desc: 'Los puntos se van acumulando todo el tiempo que el cliente siga comprando.' },
   { icon: '📲', title: 'QR propio de registro', desc: 'El cliente se anota solo con su celular y después mira cuánto descuento lleva acumulado.' },
   { icon: '🎂', title: 'Aviso de cumpleaños', desc: 'La caja te avisa cuando un cliente cumple años, así le ofrecés algo. Aunque no use el celular.' },
   { icon: '📊', title: 'Panel de gestión', desc: 'Ves compras, puntos y descuentos usados desde el celular o la compu, con tu equipo.' },
+  { icon: '🛒', title: 'Caja integrada', desc: 'Productos con escáner, promos, gastos y cierre del día. En el plan Caja integrada.' },
+  { icon: '✨', title: 'Puntos dobles', desc: 'Elegís los días flojos y ese día cada compra suma el doble. Desde el plan Varios locales.' },
+  { icon: '📈', title: 'Reportes', desc: 'Qué se vende, tus mejores clientes y quién dejó de venir. Desde el plan Varios locales.' },
 ]
 
 export const pointsFaqs = [
   { q: '¿El cliente necesita descargar una app?', a: 'No. Ni siquiera necesita celular: en la caja alcanza con decir su DNI.' },
-  { q: '¿Necesito posnet o un sistema de caja?', a: 'No. Vos cargás el total de la compra en el panel, desde el celular o la compu, y el sistema te dice cuánto cobrar con el descuento aplicado.' },
+  { q: '¿Necesito posnet o un sistema de caja?', a: 'No. Vos cargás el total de la compra en el panel, desde el celular o la compu, y el sistema te dice cuánto cobrar con el descuento aplicado. Si querés registrar cada venta, el plan Caja integrada lo hace; no cobra por vos ni emite factura.' },
   { q: '¿Cómo se define cuánto vale cada punto?', a: 'Lo configurás vos: cada cuántos pesos de compra suma puntos y cuántos puntos hacen falta para cada descuento. Podés cambiarlo cuando quieras.' },
   { q: '¿Se puede usar solo una parte de lo acumulado?', a: 'Sí. En cada compra elegís usar todo el descuento, nada, o el monto que quieras, y el resto queda para la próxima.' },
   { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 14 días gratis sin tarjeta de crédito.' },
