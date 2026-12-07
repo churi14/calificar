@@ -196,15 +196,18 @@ export default function Sidebar({
             />
           </div>
         </div>
-        <div className="px-4 pb-3 pt-1">
-          <button
-            onClick={() => navigate('clientes')}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg font-medium text-sm text-white bg-zinc-900 hover:bg-zinc-800 transition-colors active:scale-[0.98]"
-          >
-            <QrCode size={15} weight="bold" />
-            Escanear un cliente
-          </button>
-        </div>
+        {/* En Puntos se busca por DNI en la caja: escanear solo confunde */}
+        {programType !== 'points' && (
+          <div className="px-4 pb-3 pt-1">
+            <button
+              onClick={() => navigate('clientes')}
+              className="w-full flex items-center justify-center gap-2 py-2 rounded-lg font-medium text-sm text-white bg-zinc-900 hover:bg-zinc-800 transition-colors active:scale-[0.98]"
+            >
+              <QrCode size={15} weight="bold" />
+              Escanear un cliente
+            </button>
+          </div>
+        )}
 
         {/* Nav principal */}
         <nav className="flex-1 px-3 space-y-0.5 pb-2">
