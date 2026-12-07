@@ -5,7 +5,7 @@
  */
 import { canUse, type Feature } from '@/lib/plan-features'
 
-export const POINTS_PRICES_ARS = { starter: 15000, pro: 30000 } as const
+export const POINTS_PRICES_ARS = { starter: 10000, pro: 25000 } as const
 export type PointsPlanId = keyof typeof POINTS_PRICES_ARS
 
 export const POINTS_PLANS: { id: PointsPlanId; name: string; desc: string; features: string[] }[] = [
@@ -16,6 +16,7 @@ export const POINTS_PLANS: { id: PointsPlanId; name: string; desc: string; featu
     features: [
       'Caja: sumar y canjear puntos por DNI',
       'Alta rápida: DNI y nombre',
+      'Descuentos al cobrar',
       'Clientes, historial y exportar',
       'Aviso de cumpleaños para que le ofrezcas algo',
       'QR para que el cliente mire su saldo',

@@ -68,6 +68,8 @@ export default function ViewPuntos({
   const dniRef = useRef<HTMLInputElement>(null)
   const [registering, setRegistering] = useState(false)
   const [total, setTotal] = useState('')
+  // Descuento propio del comercio, aparte del que dan los puntos
+  const [off, setOff] = useState(0)
   const [mode, setMode] = useState<'none' | 'all' | 'custom'>('none')
   const [custom, setCustom] = useState('')
   const [saving, setSaving] = useState(false)
@@ -130,7 +132,7 @@ export default function ViewPuntos({
 
   function resetSale() {
     setCustomer(null); setNotFound(false); setManual(false); setDni(''); setTotal(''); setMode('none'); setCustom('')
-    setDone(null); setError(''); setReg({ name: '', phone: '', day: '', month: '' }); setBday({ open: false, day: '', month: '' })
+    setDone(null); setError(''); setOff(0); setReg({ name: '', phone: '', day: '', month: '' }); setBday({ open: false, day: '', month: '' })
     // Listo para el siguiente de la fila
     setTimeout(() => dniRef.current?.focus(), 0)
   }
@@ -148,6 +150,21 @@ export default function ViewPuntos({
     if (d.found) { setCustomer(d.customer); setTotal(''); setMode('none'); setCustom('') }
     else setNotFound(true)
   }
+
+  const withOff = (amount: number) => off ? Math.round(amount * (100 - off) / 100) : amount
+
+  const offPicker = (
+    <>
+      <p className={`${labelCls} mt-3`}>Descuento del local</p>
+      <div className="flex gap-1 p-1 bg-zinc-100 rounded-xl" role="group" aria-label="Descuento del local">
+        {[0, 5, 10, 15].map(n => (
+          <button key={n} type="button" aria-pressed={off === n} onClick={() => setOff(n)} className={`flex-1 py-2 rounded-lg text-xs font-semibold ${off === n ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}>
+            {n ? `${n}%` : 'Sin'}
+          </button>
+        ))}
+      </div>
+    </>
+  )
 
   /** Alta en la caja: si ya cargó el total, registra al cliente y suma la compra en el mismo paso */
   async function register(e: React.FormEvent) {
@@ -168,14 +185,14 @@ export default function ViewPuntos({
     const amount = Number(total.replace(',', '.'))
     // Si ya existía no se suma sola: primero que vea de quién es
     if (d.already) { setCustomer(d.customer); setError(`Ya estaba registrado como ${d.customer.name}. Revisá que sea y confirmá la compra.`) }
-    else if (amount > 0) await sendSale(d.customer, amount, 0)
+    else if (amount > 0) await sendSale(d.customer, withOff(amount), 0)
     else setCustomer(d.customer)
     setRegistering(false)
   }
 
   // ── Cuenta de la venta (la misma que hace el servidor al confirmar) ──
   const balance = customer?.points ?? 0
-  const totalNum = Number(total.replace(',', '.'))
+  const totalNum = withOff(Number(total.replace(',', '.')))
   const availablePesos = pesosAvailable(balance, rules)
   const hasTotal = Number.isFinite(totalNum) && totalNum > 0
   // El descuento nunca supera el total; mientras no haya total se muestra todo lo que tiene disponible
@@ -275,11 +292,11 @@ export default function ViewPuntos({
       <div className="grid lg:grid-cols-2 gap-8 items-start">
         {/* ── Caja ── */}
         <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h3 className="font-bold text-zinc-900 mb-1">{till ? 'Caja' : 'Sumar puntos'}</h3>
+          <h3 className="font-bold text-zinc-900 mb-1">{till?.Box ? 'Caja' : 'Sumar puntos'}</h3>
 
           {!loaded ? (
             <div className="h-24 bg-zinc-100 rounded-xl animate-pulse mt-3" />
-          ) : till ? (
+          ) : till?.Box ? (
             <till.Box
               programId={selectedProgram} accessToken={accessToken} branchId={branchId} local={branchLabel ?? 'Principal'}
               onSale={() => { loadMovements(); onActivity?.() }}
@@ -368,6 +385,8 @@ export default function ViewPuntos({
                     <input id="pt-new-total" value={total} onChange={e => setTotal(e.target.value.replace(/[^\d.,]/g, ''))} inputMode="decimal" placeholder="0" className={`${inputCls} pl-9 text-lg font-medium`} />
                   </div>
 
+                  {offPicker}
+
                   <div className="grid grid-cols-2 gap-3 mt-3">
                     <div>
                       <p className={labelCls}>Cumpleaños (opcional)</p>
@@ -387,7 +406,7 @@ export default function ViewPuntos({
                     {registering
                       ? 'Guardando…'
                       : Number(total.replace(',', '.')) > 0
-                        ? `Registrar y sumar ${pts(earnedPoints(Number(total.replace(',', '.')), rules))}`
+                        ? `Registrar y sumar ${pts(earnedPoints(withOff(Number(total.replace(',', '.'))), rules))}`
                         : 'Registrar'}
                   </button>
                   <button type="button" onClick={resetSale} className="mt-2 w-full py-2 text-xs font-semibold text-zinc-500 hover:text-zinc-700">
@@ -442,7 +461,9 @@ export default function ViewPuntos({
                     />
                   </div>
 
-                  <p className={`${labelCls} mt-4`}>Descuento</p>
+                  {offPicker}
+
+                  <p className={`${labelCls} mt-4`}>Usar sus puntos</p>
                   <div className="flex gap-1 p-1 bg-zinc-100 rounded-xl" role="group" aria-label="Uso del descuento">
                     {([['none', 'No usar'], ['all', `Usar todo (${fmtARS(maxDiscount)})`], ['custom', 'Otro monto']] as const).map(([id, text]) => (
                       <button
@@ -506,7 +527,7 @@ export default function ViewPuntos({
 
         {/* ── Derecha: reglas, QR y movimientos ── */}
         <div className="space-y-6">
-          {till && (
+          {till?.Records && (
             <>
               <till.Records local={branchLabel ?? 'Principal'} />
               <button type="button" onClick={() => setShowSettings(v => !v)} aria-expanded={showSettings} className="w-full rounded-2xl border border-zinc-200 bg-white py-3 text-sm font-semibold text-zinc-600 hover:bg-zinc-50">
@@ -515,7 +536,7 @@ export default function ViewPuntos({
             </>
           )}
 
-          {canConfigure && (!till || showSettings) && (
+          {canConfigure && (!till?.Box || showSettings) && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -580,7 +601,7 @@ export default function ViewPuntos({
             </div>
           )}
 
-          {rules.enabled && (!till || showSettings) && (
+          {rules.enabled && (!till?.Box || showSettings) && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
               <div className="flex items-center gap-4">
                 <img
@@ -608,7 +629,7 @@ export default function ViewPuntos({
             </div>
           )}
 
-          {!till && movements.length > 0 && (
+          {!till?.Box && movements.length > 0 && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
               <h3 className="font-bold text-zinc-900 mb-3">Últimos movimientos</h3>
               <ul className="divide-y divide-zinc-100">
@@ -633,6 +654,8 @@ export default function ViewPuntos({
           )}
         </div>
       </div>
+
+      {till?.Extras && <till.Extras />}
 
       {/* QR ampliado */}
       {zoom && (

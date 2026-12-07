@@ -15,9 +15,11 @@ export type TillBoxProps = {
 
 export type Till = {
   /** La caja completa: productos, total, DNI y cobro */
-  Box: ComponentType<TillBoxProps>
+  Box?: ComponentType<TillBoxProps>
   /** Ventas del día y cierre de caja */
-  Records: ComponentType<{ local: string }>
+  Records?: ComponentType<{ local: string }>
+  /** Secciones propias del plan, debajo de la caja */
+  Extras?: ComponentType
 }
 
 export const TillContext = createContext<Till | null>(null)
