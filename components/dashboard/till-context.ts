@@ -4,24 +4,18 @@ import { createContext, type ComponentType } from 'react'
  * Lugar para la caja integrada (cobro y registro de ventas) dentro de Puntos.
  * Sin proveedor no cambia nada: hoy solo la usa la demo local.
  */
-export type PayProps = {
-  total: number
-  discount: number
-  toPay: number
-  cardId: string | null
-  client: string | null
-  earned: number
-  used: number
+export type TillBoxProps = {
+  programId: string
+  accessToken: string
+  branchId: string | null
   local: string
-  disabled?: boolean
-  onConfirm: () => void | Promise<void>
+  /** Para refrescar movimientos y clientes después de vender */
+  onSale: () => void
 }
 
 export type Till = {
-  /** Medios de pago y botón de cobrar */
-  Pay: ComponentType<PayProps>
-  /** Venta a alguien que no da el DNI */
-  Quick: ComponentType<{ local: string }>
+  /** La caja completa: productos, total, DNI y cobro */
+  Box: ComponentType<TillBoxProps>
   /** Ventas del día y cierre de caja */
   Records: ComponentType<{ local: string }>
 }

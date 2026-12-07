@@ -42,7 +42,6 @@ export default function ViewPuntos({
   birthdaysToday = [],
 }: ViewPuntosProps) {
   const till = useContext(TillContext)
-  const local = branchLabel ?? 'Principal'
   const authHeaders: HeadersInit = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
 
   // ── Reglas ──
@@ -167,8 +166,7 @@ export default function ViewPuntos({
     const amount = Number(total.replace(',', '.'))
     // Si ya existía no se suma sola: primero que vea de quién es
     if (d.already) { setCustomer(d.customer); setError(`Ya estaba registrado como ${d.customer.name}. Revisá que sea y confirmá la compra.`) }
-    // Con caja integrada primero se cobra: queda el cliente en pantalla con el total cargado
-    else if (amount > 0 && !till) await sendSale(d.customer, amount, 0)
+    else if (amount > 0) await sendSale(d.customer, amount, 0)
     else setCustomer(d.customer)
     setRegistering(false)
   }
@@ -279,6 +277,11 @@ export default function ViewPuntos({
 
           {!loaded ? (
             <div className="h-24 bg-zinc-100 rounded-xl animate-pulse mt-3" />
+          ) : till ? (
+            <till.Box
+              programId={selectedProgram} accessToken={accessToken} branchId={branchId} local={branchLabel ?? 'Principal'}
+              onSale={() => { loadMovements(); onActivity?.() }}
+            />
           ) : !rules.enabled ? (
             <p className="text-sm text-zinc-500 mt-2">
               {canConfigure
@@ -341,7 +344,6 @@ export default function ViewPuntos({
                       + Registrar cliente nuevo
                     </button>
                   )}
-                  {till && !notFound && !customer && <till.Quick local={local} />}
                 </>
               )}
 
@@ -383,7 +385,7 @@ export default function ViewPuntos({
                     {registering
                       ? 'Guardando…'
                       : Number(total.replace(',', '.')) > 0
-                        ? till ? 'Registrar y pasar a cobrar' : `Registrar y sumar ${pts(earnedPoints(Number(total.replace(',', '.')), rules))}`
+                        ? `Registrar y sumar ${pts(earnedPoints(Number(total.replace(',', '.')), rules))}`
                         : 'Registrar'}
                   </button>
                   <button type="button" onClick={resetSale} className="mt-2 w-full py-2 text-xs font-semibold text-zinc-500 hover:text-zinc-700">
@@ -482,24 +484,14 @@ export default function ViewPuntos({
                   )}
                   {preview && !preview.ok && total && <p className="text-xs text-red-500 mt-3">{preview.error}</p>}
 
-                  {till ? (
-                    preview && preview.ok && (
-                      <till.Pay
-                        total={preview.total} discount={preview.discount} toPay={preview.toPay}
-                        cardId={customer.id} client={customer.name} earned={preview.pointsEarned} used={preview.pointsUsed}
-                        local={local} disabled={saving} onConfirm={confirmSale}
-                      />
-                    )
-                  ) : (
-                    <button
-                      onClick={confirmSale}
-                      disabled={!preview || !preview.ok || saving}
-                      className="mt-4 w-full py-4 rounded-2xl font-extrabold text-lg text-white transition-all disabled:opacity-40"
-                      style={{ background: '#7C3AED' }}
-                    >
-                      {saving ? 'Registrando…' : 'Confirmar compra'}
-                    </button>
-                  )}
+                  <button
+                    onClick={confirmSale}
+                    disabled={!preview || !preview.ok || saving}
+                    className="mt-4 w-full py-4 rounded-2xl font-extrabold text-lg text-white transition-all disabled:opacity-40"
+                    style={{ background: '#7C3AED' }}
+                  >
+                    {saving ? 'Registrando…' : 'Confirmar compra'}
+                  </button>
                   <button onClick={resetSale} className="mt-2 w-full py-2 text-xs font-semibold text-zinc-500 hover:text-zinc-700">
                     Cancelar
                   </button>
@@ -631,7 +623,7 @@ export default function ViewPuntos({
         </div>
       </div>
 
-      {till && <till.Records local={local} />}
+      {till && <till.Records local={branchLabel ?? 'Principal'} />}
 
       {/* QR ampliado */}
       {zoom && (
