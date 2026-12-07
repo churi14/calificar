@@ -414,12 +414,12 @@ export default function FidelizacionLanding() {
       {/* PRECIOS DE PUNTOS */}
       {isPuntos && (
         <section id="precios" className="py-24" style={{ background: '#FAF7FF' }}>
-          <div className="max-w-3xl mx-auto px-6">
+          <div className="max-w-5xl mx-auto px-6">
             <div className="text-center mb-10">
-              <h2 className="text-4xl font-extrabold tracking-tight text-zinc-900 mb-3">Dos planes y listo</h2>
+              <h2 className="text-4xl font-extrabold tracking-tight text-zinc-900 mb-3">Tres planes y listo</h2>
               <p className="text-zinc-600 text-lg">Probalo gratis. Cambiá de plan o cancelá cuando quieras.</p>
             </div>
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-3 gap-5">
               {POINTS_PLANS.map(plan => (
                 <div key={plan.id} className="rounded-3xl p-7 flex flex-col bg-white border border-violet-200 text-zinc-900">
                   <h3 className="text-2xl font-extrabold">{plan.name}</h3>

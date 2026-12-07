@@ -7,7 +7,7 @@ import { createClient, type User } from '@supabase/supabase-js'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextRequest } from 'next/server'
-import { canUse } from '@/lib/plan-features'
+import { canUseFor } from '@/lib/points-plans'
 
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -111,7 +111,7 @@ export async function verifyProgramMember(
 
   const { data } = await admin
     .from('loyalty_programs')
-    .select('business_id, businesses!inner(owner_user_id, plan)')
+    .select('type, business_id, businesses!inner(owner_user_id, plan)')
     .eq('id', programId)
     .single()
   if (!data) return null
@@ -122,7 +122,7 @@ export async function verifyProgramMember(
   // Miembro del equipo: se identifica por su email (confirmado) y requiere un plan con equipo
   const email = (user.email ?? '').toLowerCase()
   if (!email || !(user.email_confirmed_at || (user as { confirmed_at?: string }).confirmed_at)) return null
-  if (!canUse(biz.plan, 'team')) return null
+  if (!canUseFor(data.type as string | null, biz.plan, 'team')) return null
 
   const { data: member } = await admin
     .from('business_members')

@@ -102,7 +102,7 @@ export default function ViewPlan({ onNav, plan = 'trial', planExpiresAt = null, 
   const plansToShow = isPoints ? pointsPlans : isBeautyType(businessType) ? [BEAUTY_PLAN, ...VIEW_PLANS.filter(p => p.id !== 'starter')] : VIEW_PLANS
   const planExpired = !!(planExpiresAt && new Date(planExpiresAt) < new Date())
   const planNames: Record<string, string> = isPoints
-    ? { starter: 'Almacén', pro: 'Varios locales', ultimate: 'Varios locales', gifted: 'Todo incluido (regalo)' }
+    ? { starter: 'Almacén', pro: 'Varios locales', ultimate: 'Caja integrada', gifted: 'Todo incluido (regalo)' }
     : { beauty: 'Beauty', starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate', gifted: 'Ultimate (regalo)' }
   const isPaidPlan = plan in planNames && !planExpired
 

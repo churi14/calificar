@@ -1,11 +1,11 @@
 /**
- * Los dos planes de Calificar Puntos. Se guardan en la misma columna que los de sellos:
- * `starter` = Almacén (1 local) y `pro` = Varios locales (hasta 3 y equipo).
+ * Los tres planes de Calificar Puntos. Se guardan en la misma columna que los de sellos:
+ * `starter` = Almacén (1 local), `pro` = Varios locales (hasta 3 y equipo) y `ultimate` = Caja integrada.
  * Una sola fuente para el panel, las APIs, el cobro y el home.
  */
 import { canUse, type Feature } from '@/lib/plan-features'
 
-export const POINTS_PRICES_ARS = { starter: 10000, pro: 25000 } as const
+export const POINTS_PRICES_ARS = { starter: 10000, pro: 25000, ultimate: 45000 } as const
 export type PointsPlanId = keyof typeof POINTS_PRICES_ARS
 
 export const POINTS_PLANS: { id: PointsPlanId; name: string; desc: string; features: string[] }[] = [
@@ -34,6 +34,17 @@ export const POINTS_PLANS: { id: PointsPlanId; name: string; desc: string; featu
       'Cada empleado con su usuario',
     ],
   },
+  {
+    id: 'ultimate',
+    name: 'Caja integrada',
+    desc: 'Para cobrar desde el mismo sistema.',
+    features: [
+      'Todo lo de Varios locales',
+      'Caja con productos, escáner y promos',
+      'Registro de cada venta y cómo se pagó',
+      'Gastos, retiros y cierre de caja por WhatsApp',
+    ],
+  },
 ]
 
 /** ¿El plan incluye la función? Los programas de puntos tienen su propio reparto */
@@ -41,5 +52,6 @@ export function canUseFor(programType: string | null | undefined, plan: string |
   if (programType !== 'points') return canUse(plan, feature)
   if (feature === 'points' || feature === 'export' || feature === 'birthday') return true
   if (feature === 'team') return ['pro', 'ultimate', 'gifted', 'trial'].includes((plan ?? 'trial').toLowerCase())
+  if (feature === 'till') return ['ultimate', 'gifted', 'trial'].includes((plan ?? 'trial').toLowerCase())
   return false
 }

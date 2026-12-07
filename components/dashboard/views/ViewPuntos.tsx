@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useContext, useEffect, useRef, useState } from 'react'
-import { TillContext } from '@/components/dashboard/till-context'
+import React, { useEffect, useRef, useState } from 'react'
+import { useTill } from '@/components/dashboard/till'
 import { InstallAppButton } from '@/components/negocio/InstallApp'
 import { fmtARS } from '@/lib/plans'
 import {
@@ -42,7 +42,7 @@ export default function ViewPuntos({
   onActivity,
   birthdaysToday = [],
 }: ViewPuntosProps) {
-  const till = useContext(TillContext)
+  const till = useTill(selectedProgram, accessToken)
   // Con caja integrada las reglas y el QR se guardan plegados: ahí mandan la caja y las ventas
   const [showSettings, setShowSettings] = useState(false)
   const authHeaders: HeadersInit = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
@@ -302,6 +302,7 @@ export default function ViewPuntos({
           ) : till?.Box ? (
             <till.Box
               programId={selectedProgram} accessToken={accessToken} branchId={branchId} local={branchLabel ?? 'Principal'}
+              key={`${selectedProgram}-${branchId}`} isOwner={canConfigure}
               onSale={() => { loadMovements(); onActivity?.() }}
             />
           ) : !rules.enabled ? (
@@ -532,7 +533,10 @@ export default function ViewPuntos({
         <div className="space-y-6">
           {till?.Records && (
             <>
-              <till.Records local={branchLabel ?? 'Principal'} />
+              <till.Records
+                programId={selectedProgram} accessToken={accessToken} branchId={branchId} local={branchLabel ?? 'Principal'}
+                isOwner={canConfigure} onSale={() => { loadMovements(); onActivity?.() }}
+              />
               <button type="button" onClick={() => setShowSettings(v => !v)} aria-expanded={showSettings} className="w-full rounded-2xl border border-zinc-200 bg-white py-3 text-sm font-semibold text-zinc-600 hover:bg-zinc-50">
                 {showSettings ? 'Ocultar reglas de puntos y QR' : 'Reglas de puntos y QR'}
               </button>
@@ -658,6 +662,14 @@ export default function ViewPuntos({
         </div>
       </div>
 
+      {till?.Products && (
+        <div className="mt-8">
+          <till.Products
+            programId={selectedProgram} accessToken={accessToken} branchId={branchId} local={branchLabel ?? 'Principal'}
+            isOwner={canConfigure} onSale={() => {}}
+          />
+        </div>
+      )}
       {till?.Extras && <till.Extras />}
 
       {/* QR ampliado */}
