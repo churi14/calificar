@@ -73,7 +73,7 @@ export default function ViewEquipo({ selectedProgram, accessToken, branches }: V
 
       {pending && (
         <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl p-4 mb-5">
-          El equipo todavía no está habilitado en la base de datos: falta correr la migración <b>team_members.sql</b>.
+          El equipo todavía no está disponible en tu cuenta. Escribinos y lo activamos.
         </div>
       )}
 

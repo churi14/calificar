@@ -15,11 +15,15 @@ export default async function ClientesPage() {
   // Contar negocios por cliente
   const clientIds = clients?.map(c => c.id) ?? []
   const { data: businesses } = clientIds.length
-    ? await supabase.from('businesses').select('owner_id').in('owner_id', clientIds)
+    ? await supabase.from('businesses').select('owner_id, owner_user_id')
     : { data: [] }
 
   const bizCount: Record<string, number> = {}
-  businesses?.forEach(b => { bizCount[b.owner_id] = (bizCount[b.owner_id] ?? 0) + 1 })
+  // Los negocios de reseñas usan owner_id y los de fidelización owner_user_id
+  businesses?.forEach(b => {
+    const owner = b.owner_user_id ?? b.owner_id
+    if (owner) bizCount[owner] = (bizCount[owner] ?? 0) + 1
+  })
 
   return (
     <div>
@@ -43,7 +47,7 @@ export default async function ClientesPage() {
             <div className="grid grid-cols-12 px-5 py-3 bg-gray-50">
               <span className="col-span-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Cliente</span>
               <span className="col-span-3 text-xs font-bold text-gray-400 uppercase tracking-wider">Email</span>
-              <span className="col-span-2 text-xs font-bold text-gray-400 uppercase tracking-wider">Plan</span>
+              <span className="col-span-2 text-xs font-bold text-gray-400 uppercase tracking-wider">Plan reseñas</span>
               <span className="col-span-1 text-xs font-bold text-gray-400 uppercase tracking-wider text-center">Locales</span>
               <span className="col-span-2 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Registro</span>
             </div>

@@ -142,7 +142,7 @@ export default function OnboardingPuntosPage() {
               <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-1">Armemos tu programa de puntos</h1>
               <p className="text-zinc-500 text-sm mb-4">Tus clientes suman puntos con cada compra y los usan como descuento.</p>
               <div className="flex gap-3 text-xs text-zinc-500 mb-6">
-                <span><span className="text-violet-600">✓</span> 5 días gratis</span>
+                <span><span className="text-violet-600">✓</span> 14 días gratis</span>
                 <span><span className="text-violet-600">✓</span> sin tarjeta</span>
               </div>
               <label className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1">Nombre del negocio</label>
@@ -224,7 +224,7 @@ export default function OnboardingPuntosPage() {
                 {[
                   ['🪙', 'CÓMO SUMA', `Cada ${peso(rules.spendStep)} suma ${rules.pointsPerStep} puntos`],
                   ['🎁', 'DESCUENTO', `Cada ${rules.redeemPoints} puntos valen ${peso(rules.redeemValue)}`],
-                  ['🚀', 'PLAN', 'Gratis por 5 días, sin tarjeta'],
+                  ['🚀', 'PLAN', 'Gratis por 14 días, sin tarjeta'],
                 ].map(([icon, label, value]) => (
                   <div key={label} className="flex items-start gap-3 py-2.5 border-b border-zinc-100 last:border-0">
                     <span className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">{icon}</span>

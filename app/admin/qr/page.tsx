@@ -178,6 +178,7 @@ export default function AdminQRPage() {
   const [generated, setGenerated] = useState<string[] | null>(null)
   const [generateStyle, setGenerateStyle] = useState<QRStyle>({ fg: '#000000', bg: '#FFFFFF', transparent: false, size: 800 })
   const [filter, setFilter] = useState<'all' | 'pending' | 'active'>('all')
+  const [query, setQuery] = useState('')
   const [copied, setCopied] = useState<string | null>(null)
   const [showQR, setShowQR] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
@@ -300,9 +301,12 @@ export default function AdminQRPage() {
     load()
   }
 
-  const filtered = codes.filter(c =>
-    filter === 'all' ? true : filter === 'active' ? c.activated : !c.activated
-  )
+  // Se puede pegar el link entero (calificar.com.ar/g/ABC123), el código, el negocio o el destino
+  const text = query.trim().toLowerCase()
+  const typedCode = text.replace(/^.*\/g\//, '').replace(/\/.*$/, '')
+  const filtered = codes
+    .filter(c => filter === 'all' ? true : filter === 'active' ? c.activated : !c.activated)
+    .filter(c => !text || c.code.toLowerCase().includes(typedCode) || [c.business_name, c.google_url].some(v => v?.toLowerCase().includes(text)))
 
   const total = codes.length
   const active = codes.filter(c => c.activated).length
@@ -437,6 +441,17 @@ export default function AdminQRPage() {
           </div>
         </div>
 
+        <div className="px-6 py-3 border-b border-gray-50">
+          <input
+            type="search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Buscar por código, link del QR, negocio o destino"
+            aria-label="Buscar códigos"
+            className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400"
+          />
+        </div>
+
         {loading ? (
           <div className="p-12 text-center text-gray-400 text-sm">Cargando…</div>
         ) : loadError ? (
@@ -445,7 +460,7 @@ export default function AdminQRPage() {
             <p className="text-gray-400 text-xs">Asegurate de tener <code className="bg-gray-100 px-1 rounded">role = admin</code> en tu perfil de Supabase.</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-12 text-center text-gray-400 text-sm">No hay códigos todavía.</div>
+          <div className="p-12 text-center text-gray-400 text-sm">{query ? 'Ningún código coincide con la búsqueda.' : 'No hay códigos todavía.'}</div>
         ) : (
           <div className="divide-y divide-gray-50">
             {filtered.map(c => (

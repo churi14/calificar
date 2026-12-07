@@ -1,7 +1,7 @@
 'use client'
 
 import { useUnifiedQr } from '@/lib/use-unified-qr'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { Program, Card } from '@/types/dashboard'
 
@@ -17,6 +17,8 @@ interface ViewClientesProps {
   /** Se llama después de sumar a un cliente a mano, para recargar la lista */
   onClientAdded?: () => void
   onClientDeleted: (cardId: string) => void
+  /** Lo que se escribió en el buscador del menú */
+  initialSearch?: { q: string; n: number }
 }
 
 export default function ViewClientes({
@@ -29,6 +31,7 @@ export default function ViewClientes({
   canExport = true,
   onClientAdded,
   onClientDeleted,
+  initialSearch,
 }: ViewClientesProps) {
   // El cliente mandó la captura de su reseña: se le carga un sello (una sola vez)
   async function rewardReview(cardId: string, name: string) {
@@ -45,10 +48,12 @@ export default function ViewClientes({
     onClientAdded?.()
   }
 
-  const [search,        setSearch]        = useState('')
+  const [search,        setSearch]        = useState(initialSearch?.q ?? '')
   const [filter,        setFilter]        = useState<'todos' | 'activo' | 'inactivo'>('todos')
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null)
   const [deleting,      setDeleting]      = useState(false)
+
+  useEffect(() => { if (initialSearch?.n) setSearch(initialSearch.q) }, [initialSearch?.n]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Agregar un cliente a mano ──
   const [addOpen,   setAddOpen]   = useState(false)

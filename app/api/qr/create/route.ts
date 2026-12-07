@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { safeDestination, BAD_DESTINATION } from '@/lib/safe-url'
 
 const CHARSET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const FREE_LIMIT = 30
@@ -18,6 +19,8 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { destination_url, label } = await req.json()
+  const destination = destination_url ? safeDestination(destination_url) : null
+  if (destination_url && !destination) return NextResponse.json({ error: BAD_DESTINATION }, { status: 400 })
 
   const serviceClient = createServiceClient()
 
@@ -49,7 +52,7 @@ export async function POST(req: NextRequest) {
   const { error } = await serviceClient.from('qr_redirects').insert({
     code,
     owner_id: user.id,
-    google_url: destination_url || null,
+    google_url: destination,
     label: label || null,
     activated: !!destination_url,
     activated_at: destination_url ? new Date().toISOString() : null,

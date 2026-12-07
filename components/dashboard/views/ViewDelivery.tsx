@@ -224,7 +224,7 @@ export default function ViewDelivery({
                 </button>
               </div>
               {linkOnlyError && <p className="text-xs text-red-500 mt-2">{linkOnlyError}</p>}
-              {!linkOnlyAvailable && <p className="text-xs text-amber-600 mt-2">Falta correr la migración stamp_link_only.sql para poder activarlo.</p>}
+              {!linkOnlyAvailable && <p className="text-xs text-amber-600 mt-2">Esta opción todavía no está disponible. Escribinos y la activamos.</p>}
             </div>
           )}
         </div>

@@ -11,6 +11,8 @@ import { createClient as createSupabaseClient } from '@/lib/supabase/client'
 import type { ViewType } from '@/types/dashboard'
 import { APP_VERSION } from '@/lib/changelog'
 import { deliveryNavLabel } from '@/lib/venue-type'
+import { minPlanLabel, type Feature } from '@/lib/plan-features'
+import { canUseFor } from '@/lib/points-plans'
 
 const supabaseClient = createSupabaseClient()
 
@@ -43,6 +45,8 @@ interface SidebarProps {
   venueType?: string | null
   /** 'points' = programa de puntos por compra (menú propio); cualquier otro valor = sellos */
   programType?: string | null
+  onScan?: () => void
+  onSearch?: (query: string) => void
 }
 
 /** Lo que ve un miembro del equipo */
@@ -51,27 +55,39 @@ const STAFF_NAV: ViewType[] = ['hoy', 'sello-rapido', 'puntos', 'clientes', 'cup
 /** Un programa de puntos por compra tiene su propio menú: nada de sellos, tarjeta de sellos ni cupones de sellos */
 export const POINTS_NAV: ViewType[] = ['puntos', 'clientes', 'cumple', 'equipo']
 
-const NAV_ITEMS: { id: ViewType; label: string; Icon: React.ElementType }[] = [
-  { id: 'hoy',          label: 'Hoy',                    Icon: House },
-  { id: 'sello-rapido', label: 'Sello rápido',           Icon: Lightning },
-  { id: 'tarjeta',      label: 'Tarjeta',                Icon: IdentificationCard },
-  { id: 'delivery',     label: 'Delivery / Dark kitchen', Icon: Motorcycle },
-  { id: 'puntos',       label: 'Puntos por compra',      Icon: Coins },
-  { id: 'clientes',     label: 'Clientes',               Icon: UsersThree },
-  { id: 'cupones',      label: 'Cupones',                Icon: Tag },
-  { id: 'push',         label: 'Avisos push',            Icon: Bell },
-  { id: 'proximidad',   label: 'Avisos de proximidad',   Icon: MapPin },
-  { id: 'cumple',       label: 'Campañas de cumpleaños', Icon: Cake },
-  { id: 'reactivacion', label: 'Reactivación',           Icon: ArrowCounterClockwise },
-  { id: 'insights',     label: 'Activity Insights',      Icon: ChartBar },
-  { id: 'reseñas',      label: 'Reseñas Google',         Icon: Star },
-  { id: 'referencias',  label: 'Referencias',            Icon: ShareNetwork },
-  { id: 'ruleta',       label: 'Ruleta de la suerte',    Icon: CirclesThree },
-  { id: 'metricas',     label: 'Métricas por sucursal',  Icon: GitBranch },
-  { id: 'dominio',      label: 'Dominio personalizado',  Icon: Globe },
-  { id: 'calculadora',  label: 'Calculadora de ganancias', Icon: Calculator },
-  { id: 'equipo',       label: 'Equipo',                 Icon: IdentificationBadge },
-  { id: 'imprimir',     label: 'Imprimir y compartir',   Icon: Printer },
+type NavItem = { id: ViewType; label: string; Icon: React.ElementType; feature?: Feature }
+
+const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+  { title: 'Día a día', items: [
+    { id: 'hoy',          label: 'Hoy',                    Icon: House },
+    { id: 'sello-rapido', label: 'Sello rápido',           Icon: Lightning },
+    { id: 'puntos',       label: 'Puntos por compra',      Icon: Coins },
+    { id: 'clientes',     label: 'Clientes',               Icon: UsersThree },
+    { id: 'cupones',      label: 'Cupones',                Icon: Tag },
+    { id: 'delivery',     label: 'Delivery / Dark kitchen', Icon: Motorcycle },
+  ] },
+  { title: 'Tu tarjeta', items: [
+    { id: 'tarjeta',      label: 'Diseño y premios',       Icon: IdentificationCard },
+    { id: 'imprimir',     label: 'Imprimir y compartir',   Icon: Printer },
+    { id: 'dominio',      label: 'Dominio propio',         Icon: Globe, feature: 'custom_domain' },
+  ] },
+  { title: 'Campañas', items: [
+    { id: 'push',         label: 'Avisos al celular',      Icon: Bell, feature: 'push' },
+    { id: 'proximidad',   label: 'Avisos al pasar cerca',  Icon: MapPin, feature: 'proximity' },
+    { id: 'cumple',       label: 'Cumpleaños',             Icon: Cake, feature: 'birthday' },
+    { id: 'reactivacion', label: 'Recuperar clientes',     Icon: ArrowCounterClockwise, feature: 'reactivation' },
+    { id: 'reseñas',      label: 'Reseñas Google',         Icon: Star, feature: 'reviews' },
+    { id: 'referencias',  label: 'Referidos',              Icon: ShareNetwork, feature: 'referrals' },
+    { id: 'ruleta',       label: 'Ruleta de la suerte',    Icon: CirclesThree, feature: 'wheel' },
+  ] },
+  { title: 'Resultados', items: [
+    { id: 'insights',     label: 'Estadísticas',           Icon: ChartBar, feature: 'insights' },
+    { id: 'metricas',     label: 'Métricas por sucursal',  Icon: GitBranch, feature: 'branch_metrics' },
+    { id: 'calculadora',  label: 'Calculadora de ganancias', Icon: Calculator },
+  ] },
+  { title: 'Configuración', items: [
+    { id: 'equipo',       label: 'Equipo',                 Icon: IdentificationBadge, feature: 'team' },
+  ] },
 ]
 
 export default function Sidebar({
@@ -96,9 +112,12 @@ export default function Sidebar({
   onShowWhatsNew,
   venueType = null,
   programType = null,
+  onScan,
+  onSearch,
 }: SidebarProps) {
   const [settingsOpen, setSettingsOpen] = useState(active === 'perfil' || active === 'plan')
   const [branchOpen, setBranchOpen] = useState(false)
+  const [query, setQuery] = useState('')
   // Se muestra el selector si hay más de una sucursal o si puede agregar
   const showBranchPicker = branches.length > 1 || canAddBranch
   const currentBranch = branches.find(b => b.id === selectedBranch) ?? branches[0]
@@ -186,21 +205,27 @@ export default function Sidebar({
         )}
 
         {/* Búsqueda + CTA */}
-        <div className="px-4 pt-3 pb-2">
+        <form
+          className="px-4 pt-3 pb-2"
+          onSubmit={e => { e.preventDefault(); onSearch?.(query.trim()); onClose() }}
+        >
           <div className="flex items-center gap-2 bg-zinc-50 border border-zinc-150 rounded-lg px-3 py-2">
             <MagnifyingGlass size={14} className="text-zinc-400 flex-shrink-0" weight="regular" />
             <input
-              type="text"
-              placeholder="Buscar un cliente"
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Buscar un cliente y Enter"
+              aria-label="Buscar un cliente"
               className="bg-transparent text-sm text-zinc-700 placeholder-zinc-400 focus:outline-none w-full"
             />
           </div>
-        </div>
+        </form>
         {/* En Puntos se busca por DNI en la caja: escanear solo confunde */}
         {programType !== 'points' && (
           <div className="px-4 pb-3 pt-1">
             <button
-              onClick={() => navigate('clientes')}
+              onClick={onScan}
               className="w-full flex items-center justify-center gap-2 py-2 rounded-lg font-medium text-sm text-white bg-zinc-900 hover:bg-zinc-800 transition-colors active:scale-[0.98]"
             >
               <QrCode size={15} weight="bold" />
@@ -211,35 +236,43 @@ export default function Sidebar({
 
         {/* Nav principal */}
         <nav className="flex-1 px-3 space-y-0.5 pb-2">
-          {NAV_ITEMS
-            .filter(item => role === 'owner' || STAFF_NAV.includes(item.id))
-            .filter(item => programType === 'points' ? POINTS_NAV.includes(item.id) : item.id !== 'puntos')
-            .map(item => programType === 'points' && item.id === 'cumple' ? { ...item, label: 'Cumpleaños' } : item)
-            .map(item => item.id === 'delivery' ? { ...item, label: deliveryNavLabel(venueType) } : item)
-            .map(item => {
-            const isActive = active === item.id
+          {NAV_GROUPS.map(group => {
+            const items = group.items
+              .filter(item => role === 'owner' || STAFF_NAV.includes(item.id))
+              .filter(item => programType === 'points' ? POINTS_NAV.includes(item.id) : item.id !== 'puntos')
+            if (items.length === 0) return null
             return (
-              <button
-                key={item.id}
-                onClick={() => navigate(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all text-left ${
-                  isActive
-                    ? 'bg-zinc-900 text-white font-medium'
-                    : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800'
-                }`}
-              >
-                <item.Icon
-                  size={16}
-                  weight={isActive ? 'fill' : 'regular'}
-                  className="flex-shrink-0"
-                />
-                <span className="flex-1">{item.label}</span>
-                {item.id === 'cumple' && bdayBadge > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
-                    {bdayBadge}
-                  </span>
-                )}
-              </button>
+              <div key={group.title} className="pb-1">
+                <p className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400">{group.title}</p>
+                {items.map(item => {
+                  const isActive = active === item.id
+                  const locked = !!item.feature && !canUseFor(programType, plan, item.feature)
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => navigate(item.id)}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all text-left ${
+                        isActive
+                          ? 'bg-zinc-900 text-white font-medium'
+                          : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800'
+                      }`}
+                    >
+                      <item.Icon size={16} weight={isActive ? 'fill' : 'regular'} className="flex-shrink-0" />
+                      <span className="flex-1">{item.id === 'delivery' ? deliveryNavLabel(venueType) : item.label}</span>
+                      {locked && (
+                        <span className="text-[9px] font-bold uppercase text-violet-600 bg-violet-50 rounded px-1.5 py-0.5 flex-shrink-0">
+                          {programType === 'points' ? 'Varios locales' : minPlanLabel(item.feature!)}
+                        </span>
+                      )}
+                      {item.id === 'cumple' && bdayBadge > 0 && (
+                        <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                          {bdayBadge}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
             )
           })}
 

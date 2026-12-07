@@ -17,6 +17,7 @@ import Sidebar        from '@/components/dashboard/Sidebar'
 import WhatsNewPopup  from '@/components/dashboard/ui/WhatsNewPopup'
 import { APP_VERSION } from '@/lib/changelog'
 import StampModal     from '@/components/dashboard/ui/StampModal'
+import ScanModal      from '@/components/dashboard/ui/ScanModal'
 import NewBranchModal from '@/components/dashboard/ui/NewBranchModal'
 import RenameBranchModal from '@/components/dashboard/ui/RenameBranchModal'
 
@@ -68,6 +69,10 @@ export default function NegocioDashboard() {
   const [activeNav, setActiveNav]                 = useState<ViewType>('hoy')
   const [showWhatsNew, setShowWhatsNew]           = useState(false)
   const [stampError, setStampError]               = useState('')
+  const [stampOk, setStampOk]                     = useState('')
+  const [stampsDone, setStampsDone]               = useState(0)
+  const [showScan, setShowScan]                   = useState(false)
+  const [clientSearch, setClientSearch]           = useState({ q: '', n: 0 })
   const [showNewBranch, setShowNewBranch]         = useState(false)
   const [renameBranchId, setRenameBranchId]       = useState<string | null>(null)   // 'main' o id de sucursal
   const [branches, setBranches]                 = useState<Branch[]>([])
@@ -269,7 +274,8 @@ export default function NegocioDashboard() {
     } catch { setNotifSending(false); setNotifError('Error de red al enviar. Revisá tu conexión.') }
   }
 
-  async function manualStamp(cardId: string, purchaseAmount?: number) {
+  async function manualStamp(cardId: string, purchaseAmount?: number, name?: string) {
+    setStampOk('')
     const stampRes = await fetch('/api/fidelizacion/stamp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
@@ -282,6 +288,9 @@ export default function NegocioDashboard() {
       purchaseAmount = undefined
     } else {
       setStampError('')
+      setStampsDone(n => n + 1)
+      setStampOk(`✅ Sello cargado${name ? ` a ${name}` : ''}.`)
+      setTimeout(() => setStampOk(''), 5000)
     }
     const r = await fetch(`/api/fidelizacion/admin/clients?program_id=${selectedProgram}`, {
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
@@ -293,6 +302,17 @@ export default function NegocioDashboard() {
       setSalesByDay(prev => ({ ...prev, [today]: (prev[today] ?? 0) + purchaseAmount }))
       setTotalSales(prev => prev + purchaseAmount)
     }
+  }
+
+  /** El QR de la tarjeta lleva ?program=…&card=…: se abre la ventana de sello de ese cliente */
+  function handleScan(text: string): string | null {
+    let id: string | null = null
+    try { id = new URL(text).searchParams.get('card') } catch {}
+    const card = cards.find(c => c.id === id)
+    if (!card) return 'Ese QR no es de un cliente de este programa.'
+    setShowScan(false)
+    setStampModal({ cardId: card.id, name: card.name })
+    return null
   }
 
   function selectBranch(id: string) {
@@ -437,7 +457,11 @@ export default function NegocioDashboard() {
         onShowWhatsNew={() => setShowWhatsNew(true)}
         venueType={program?.venue_type ?? null}
         programType={program?.type ?? null}
+        onScan={() => { setShowScan(true); setMobileMenuOpen(false) }}
+        onSearch={q => { setClientSearch(s => ({ q, n: s.n + 1 })); setActiveNav('clientes') }}
       />
+
+      {showScan && <ScanModal onCode={handleScan} onClose={() => setShowScan(false)} />}
 
       {/* Cambiar nombre de una sucursal */}
       {renameBranchId && selectedProgram && (
@@ -465,7 +489,11 @@ export default function NegocioDashboard() {
       {stampModal && (
         <StampModal
           cardName={stampModal.name}
-          onConfirm={async (amount) => { await manualStamp(stampModal.cardId, amount); setStampModal(null) }}
+          onConfirm={async (amount) => {
+            try { await manualStamp(stampModal.cardId, amount, stampModal.name) }
+            catch { setStampError('No se pudo conectar. Revisá tu internet y mirá si el sello quedó cargado.') }
+            setStampModal(null)
+          }}
           onClose={() => setStampModal(null)}
         />
       )}
@@ -516,6 +544,12 @@ export default function NegocioDashboard() {
           </div>
         )}
 
+        {stampOk && (
+          <div role="status" className="px-5 py-3 text-sm bg-emerald-50 text-emerald-800 border-b border-emerald-100 font-medium">
+            {stampOk}
+          </div>
+        )}
+
         {/* Aviso al crear una sucursal */}
         {branchNotice && (
           <div className="px-5 py-3 text-sm bg-emerald-50 text-emerald-800 border-b border-emerald-100 font-medium">
@@ -534,7 +568,8 @@ export default function NegocioDashboard() {
             onLogoNav={() => setActiveNav('tarjeta')}
             businessCreatedAt={businessCreatedAt} businessPlan={businessPlan}
             onNavPlan={() => setActiveNav('plan')}
-            upcomingBdays={upcomingBdays} onNavBday={() => setActiveNav('cumple')} />
+            upcomingBdays={upcomingBdays} onNavBday={() => setActiveNav('cumple')}
+            onStamp={() => setActiveNav('sello-rapido')} onScan={() => setShowScan(true)} />
         )}
         {activeNav === 'sello-rapido' && (
           selectedProgram ? (
@@ -544,6 +579,7 @@ export default function NegocioDashboard() {
               selectedProgram={selectedProgram}
               accessToken={accessToken}
               manualStamp={(id: string, name: string) => setStampModal({ cardId: id, name })}
+              stampsDone={stampsDone}
               plan={businessPlan}
               planExpiresAt={planExpiresAt}
               branchId={selectedBranch}
@@ -593,12 +629,13 @@ export default function NegocioDashboard() {
             stats={stats} />
         )}
         {activeNav === 'clientes' && isPointsProgram && selectedProgram && (
-          <ViewClientesPuntos program={program} selectedProgram={selectedProgram} accessToken={accessToken}
+          <ViewClientesPuntos initialSearch={clientSearch} program={program} selectedProgram={selectedProgram} accessToken={accessToken}
             branches={branchOptions} currentBranch={selectedBranch ?? 'main'} isOwner={(program?.role ?? 'owner') === 'owner'}
             onClientDeleted={(cardId: string) => setCards(prev => prev.filter(c => c.id !== cardId))} />
         )}
         {activeNav === 'clientes' && !isPointsProgram && (
           <ViewClientes cards={cards} program={program} selectedProgram={selectedProgram}
+            initialSearch={clientSearch}
             loading={loading} manualStamp={(id: string, name: string) => setStampModal({ cardId: id, name })}
             accessToken={accessToken}
             canExport={canUse(businessPlan, 'export')}

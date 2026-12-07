@@ -86,14 +86,11 @@ export default function PhoneCardPreview({ customer = 'María García', business
             <p className="text-[11px] mt-4 text-white/50">El encargado escanea y se suma automáticamente</p>
           </div>
 
-          <div className="flex items-center justify-center gap-2 bg-zinc-900 text-white font-bold px-6 py-4 rounded-full text-sm shadow-lg border border-white/10">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21.56 10.738l-9.52-9.52A1.5 1.5 0 0010.978.5H3.5A3 3 0 00.5 3.5v7.478c0 .398.158.78.44 1.062l9.52 9.52a3 3 0 004.242 0l6.858-6.858a3 3 0 000-4.243zM5.5 8a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/>
-            </svg>
-            Agregar a Google Wallet
+          <div className="flex items-center justify-center bg-zinc-900 text-white font-bold px-6 py-4 rounded-full text-sm shadow-lg border border-white/10">
+            Premio al completar la tarjeta
           </div>
 
-          <p className="text-center text-sm font-semibold" style={{ color: `${TEXT}cc` }}>✓ Notificaciones activadas</p>
+          <p className="text-center text-sm font-semibold" style={{ color: `${TEXT}cc` }}>✓ Sin descargar ninguna app</p>
         </div>
       </div>
     </div>

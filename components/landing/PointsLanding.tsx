@@ -132,5 +132,5 @@ export const pointsFaqs = [
   { q: '¿Necesito posnet o un sistema de caja?', a: 'No. Vos cargás el total de la compra en el panel, desde el celular o la compu, y el sistema te dice cuánto cobrar con el descuento aplicado.' },
   { q: '¿Cómo se define cuánto vale cada punto?', a: 'Lo configurás vos: cada cuántos pesos de compra suma puntos y cuántos puntos hacen falta para cada descuento. Podés cambiarlo cuando quieras.' },
   { q: '¿Se puede usar solo una parte de lo acumulado?', a: 'Sí. En cada compra elegís usar todo el descuento, nada, o el monto que quieras, y el resto queda para la próxima.' },
-  { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 5 días gratis sin tarjeta de crédito.' },
+  { q: '¿Puedo probar antes de pagar?', a: 'Sí. Tenés 14 días gratis sin tarjeta de crédito.' },
 ]

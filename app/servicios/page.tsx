@@ -446,23 +446,6 @@ export default function LandingPage() {
                 </Link>
               </div>
 
-              {/* Micro stats */}
-              <div className="flex items-center gap-8 mt-12 pt-10 border-t border-white/6">
-                <div>
-                  <p className="font-display font-extrabold text-2xl text-white">+5.000</p>
-                  <p className="text-slate-500 text-xs mt-0.5">locales activos</p>
-                </div>
-                <div className="w-px h-10 bg-white/10" />
-                <div>
-                  <p className="font-display font-extrabold text-2xl text-white">+200k</p>
-                  <p className="text-slate-500 text-xs mt-0.5">resenas generadas</p>
-                </div>
-                <div className="w-px h-10 bg-white/10" />
-                <div>
-                  <p className="font-display font-extrabold text-2xl text-violet-400">4.9</p>
-                  <p className="text-slate-500 text-xs mt-0.5">promedio Google</p>
-                </div>
-              </div>
             </div>
 
             {/* RIGHT — product cards */}
@@ -576,10 +559,10 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <Link
-                href="/register"
+                href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local."
                 className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-full transition-all duration-200 text-sm shadow-lg shadow-violet-900/50 hover:-translate-y-0.5"
               >
-                Crear cuenta gratis
+                Consultar por WhatsApp
               </Link>
               <Link
                 href="/r/demo"
@@ -597,7 +580,7 @@ export default function LandingPage() {
       {/* Floating registration CTA */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
         <Link
-          href="/register"
+          href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local."
           className="flex items-center gap-2 bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm px-6 py-3.5 rounded-full shadow-xl shadow-violet-900/60 hover:shadow-violet-900/80 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap border border-violet-400/20"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -606,7 +589,7 @@ export default function LandingPage() {
             <line x1="19" y1="8" x2="19" y2="14"/>
             <line x1="22" y1="11" x2="16" y2="11"/>
           </svg>
-          Crear mi cuenta gratis
+          Consultar por WhatsApp
         </Link>
       </div>
     </div>

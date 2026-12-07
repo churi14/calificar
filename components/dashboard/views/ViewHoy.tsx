@@ -4,11 +4,12 @@ import { useUnifiedQr } from '@/lib/use-unified-qr'
 import React, { useState } from 'react'
 import {
   UsersThree, Star, ArrowCounterClockwise, Trophy,
-  Globe, Cake, ChartBar, TrendUp, MagnifyingGlass,
+  Globe, Cake, ChartBar, TrendUp, Lightning, QrCode,
 } from '@phosphor-icons/react'
 import type { Program, Card, Transaction, Stats, PushLog } from '@/types/dashboard'
 import { PLAN_PRICES_ARS } from '@/lib/plans'
 import { planDaysLeft } from '@/lib/plan-status'
+import { InstallAppButton } from '@/components/negocio/InstallApp'
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 interface ViewHoyProps {
@@ -34,6 +35,8 @@ interface ViewHoyProps {
   onNavPlan?: () => void
   upcomingBdays?: { name: string; daysLeft: number }[]
   onNavBday?: () => void
+  onStamp?: () => void
+  onScan?: () => void
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -183,6 +186,8 @@ export default function ViewHoy({
   onNavPlan,
   upcomingBdays = [],
   onNavBday,
+  onStamp,
+  onScan,
 }: ViewHoyProps) {
   const color = program?.color_primary ?? '#7C3AED'
   const greeting = (() => {
@@ -201,7 +206,7 @@ export default function ViewHoy({
   const trialDaysLeft = (() => {
     if (businessPlan && businessPlan !== 'trial') return null
     if (!businessCreatedAt) return null
-    // Misma cuenta que el resto de la app (5 días; los negocios anteriores al cambio conservan 14)
+    // Misma cuenta que el resto de la app
     return planDaysLeft({ plan: 'trial', created_at: businessCreatedAt })
   })()
 
@@ -262,13 +267,6 @@ export default function ViewHoy({
           </h1>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2">
-            <MagnifyingGlass size={13} className="text-gray-400 dark:text-gray-500 flex-shrink-0" />
-            <input
-              placeholder="Buscar clientes..."
-              className="bg-transparent text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none w-40"
-            />
-          </div>
           <div className="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
             {businessName.charAt(0).toUpperCase()}
           </div>
@@ -276,6 +274,18 @@ export default function ViewHoy({
       </div>
 
       <div className="p-4 md:p-8 w-full">
+
+        {/* Lo de todos los días, primero */}
+        <div className="grid grid-cols-2 gap-3 mb-5">
+          <button onClick={onStamp} className="flex items-center justify-center gap-2 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-base py-5 transition-colors">
+            <Lightning size={20} weight="fill" /> Dar un sello
+          </button>
+          <button onClick={onScan} className="flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-base py-5 transition-colors">
+            <QrCode size={20} weight="bold" /> Escanear cliente
+          </button>
+        </div>
+
+        <InstallAppButton />
 
         {/* Banner trial */}
         {trialDaysLeft !== null && (
@@ -693,25 +703,6 @@ export default function ViewHoy({
                   Premios entregados
                 </p>
               </div>
-              {totalStamps > 0 && (
-                <div className="rounded-xl p-4 bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700">
-                  <div className="flex items-start justify-between mb-1">
-                    <p className="text-2xl font-bold text-gray-700 dark:text-gray-200 tabular-nums">
-                      {program?.stamps_goal
-                        ? `${Math.round(
-                            (stats.rewardsTotal /
-                              Math.max(totalStamps / program.stamps_goal, 0.01)) *
-                              100
-                          )}%`
-                        : '—'}
-                    </p>
-                    <TrendUp size={16} className="text-gray-400 dark:text-gray-500 mt-1" />
-                  </div>
-                  <p className="text-xs font-medium text-gray-400 dark:text-gray-500">
-                    Conversión a premio
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         </div>

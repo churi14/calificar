@@ -5,11 +5,8 @@ import Link from 'next/link'
 import { createClient as createSupabaseClient } from '@/lib/supabase/client'
 
 // ─── Tracking ─────────────────────────────────────────────────────────────────
-const STEP_NAMES = [
-  'tipo_negocio', 'tipo_programa', 'diseno_tarjeta', 'donde_vendes',
-  'datos_clientes', 'cantidad_sellos', 'premio_final', 'premios_intermedios',
-  'cumpleanios', 'nombre_negocio', 'colores', 'registro',
-]
+// El prefijo v2 separa en el embudo este alta de la anterior de 12 pasos
+const STEP_NAMES = ['v2_rubro', 'v2_premio', 'v2_negocio', 'v2_registro']
 
 function getOrCreateSessionId(): string {
   try {
@@ -35,7 +32,7 @@ function track(step: number, event: string, data?: Record<string, unknown>) {
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-const TOTAL_STEPS = 12
+const TOTAL_STEPS = STEP_NAMES.length
 
 const BUSINESS_TYPES = [
   { id: 'cafeteria',   label: 'Cafetería',          icon: '☕' },
@@ -69,91 +66,12 @@ const COLORS = [
   { id: 'blue',   label: 'Azul',    hex: '#2563EB' },
 ]
 
-const STEP_META: { chip: string; est: string; icon: string }[] = [
-  { chip: 'SOBRE TU NEGOCIO',   est: '~60 SEG', icon: '✦' },
-  { chip: 'BUEN COMIENZO',      est: '~55 SEG', icon: '✦' },
-  { chip: 'EL LOOK',            est: '~50 SEG', icon: '🎨' },
-  { chip: 'TU OPERACIÓN',       est: '~45 SEG', icon: '📍' },
-  { chip: 'TUS CLIENTES',       est: '~40 SEG', icon: '👥' },
-  { chip: '¡GENIAL!',           est: '~35 SEG', icon: '✦' },
-  { chip: 'VALE LA PENA',       est: '~30 SEG', icon: '🎁' },
-  { chip: 'ESCALERA DE PREMIOS',est: '~25 SEG', icon: '🏅' },
-  { chip: 'QUE VUELVAN SOLOS',  est: '~20 SEG', icon: '🎂' },
-  { chip: 'DALE TU TOQUE',      est: '~15 SEG', icon: '✏️' },
-  { chip: 'HAZLO TUYO',         est: '~10 SEG', icon: '🎨' },
-  { chip: 'ÚLTIMO PASO',        est: '¡LISTO!', icon: '✦' },
+const STEP_META: { chip: string; icon: string }[] = [
+  { chip: 'SOBRE TU NEGOCIO', icon: '✦' },
+  { chip: 'TU PREMIO',        icon: '🎁' },
+  { chip: 'DALE TU NOMBRE',   icon: '✏️' },
+  { chip: 'ÚLTIMO PASO',      icon: '✦' },
 ]
-
-// ─── Stamp Grid (step 5) ──────────────────────────────────────────────────────
-function StampGrid({ total, color }: { total: number; color: string }) {
-  const MAX = 12
-  const demoFilled = Math.max(1, Math.floor(total * 0.35))
-
-  return (
-    <div className="bg-white rounded-2xl border border-zinc-200 p-4">
-      <div className="flex justify-between text-xs text-zinc-400 mb-3 font-bold uppercase tracking-wide">
-        <span>Vista previa</span>
-        <span>{demoFilled} / {total}</span>
-      </div>
-      <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(5, 1fr)' }}>
-        {Array.from({ length: MAX }).map((_, i) => {
-          const visible = i < total
-          const isReward = i === total - 1
-          const isFilled = i < demoFilled && visible
-          return (
-            <div
-              key={i}
-              style={{
-                transform: visible ? 'scale(1)' : 'scale(0)',
-                opacity: visible ? 1 : 0,
-                transition: 'transform 0.22s cubic-bezier(0.34,1.56,0.64,1), opacity 0.18s ease',
-                aspectRatio: '1',
-                borderRadius: '50%',
-                background: isReward ? '#FEF3C7' : isFilled ? color : 'transparent',
-                border: visible && !isReward && !isFilled ? '2px dashed #D4D4D8' : 'none',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'white', fontSize: '12px', fontWeight: 'bold',
-              }}
-            >
-              {visible && (isReward ? '🎁' : isFilled ? '✓' : '')}
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-// ─── Mini Card Preview ────────────────────────────────────────────────────────
-function MiniCard({ name, color, stamps }: { name: string; color: string; stamps: number }) {
-  return (
-    <div className="rounded-xl p-3" style={{ background: color }}>
-      <div className="flex items-center gap-2 mb-3">
-        <div
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0"
-          style={{ background: 'rgba(255,255,255,0.25)', color: 'white' }}
-        >
-          {name ? name[0].toUpperCase() : 'C'}
-        </div>
-        <div>
-          <p className="text-white font-extrabold text-xs leading-none truncate max-w-[80px]">
-            {name || 'Tu negocio'}
-          </p>
-          <p className="text-white/60 text-[9px] mt-0.5">LEALTAD</p>
-        </div>
-      </div>
-      <div className="flex gap-1 flex-wrap">
-        {Array.from({ length: Math.min(stamps, 8) }).map((_, i) => (
-          <div
-            key={i}
-            className="w-5 h-5 rounded-full"
-            style={{ background: i < 2 ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.25)' }}
-          />
-        ))}
-      </div>
-    </div>
-  )
-}
 
 // ─── Progress Bar ─────────────────────────────────────────────────────────────
 function ProgressBar({ step }: { step: number }) {
@@ -250,21 +168,14 @@ export default function OnboardingPage() {
       }
       // Recuperar el borrador de una recarga
       try {
-        const raw = localStorage.getItem('cal_onboarding_draft')
+        const raw = localStorage.getItem('cal_onboarding_draft_v2')
         if (raw) {
           const d = JSON.parse(raw)
           if (typeof d.step === 'number' && d.step > 0 && d.step < TOTAL_STEPS) {
             draftRestored.current = true
             if (d.businessType) setBusinessType(d.businessType)
-            if (d.cardDesign) setCardDesign(d.cardDesign)
-            if (d.locations) setLocations(d.locations)
-            if (d.clientData) setClientData(d.clientData)
             if (d.stampsGoal) setStampsGoal(d.stampsGoal)
             if (typeof d.reward === 'string') setReward(d.reward)
-            if (typeof d.hasMilestone === 'boolean') setHasMilestone(d.hasMilestone)
-            if (d.milestoneAt) setMilestoneAt(d.milestoneAt)
-            if (typeof d.milestoneReward === 'string') setMilestoneReward(d.milestoneReward)
-            if (d.birthdayAction) setBirthdayAction(d.birthdayAction)
             if (typeof d.businessName === 'string') setBusinessName(d.businessName)
             if (typeof d.phone === 'string') setPhone(d.phone)
             if (d.primaryColor) setPrimaryColor(d.primaryColor)
@@ -307,15 +218,8 @@ export default function OnboardingPage() {
 
   // Form data
   const [businessType, setBusinessType] = useState('')
-  const [cardDesign, setCardDesign] = useState<'template' | 'custom'>('template')
-  const [locations, setLocations] = useState(1)
-  const [clientData, setClientData] = useState<'basic' | 'full'>('basic')
   const [stampsGoal, setStampsGoal] = useState(8)
   const [reward, setReward] = useState('')
-  const [hasMilestone, setHasMilestone] = useState(false)
-  const [milestoneAt, setMilestoneAt] = useState(4)
-  const [milestoneReward, setMilestoneReward] = useState('')
-  const [birthdayAction, setBirthdayAction] = useState<'celebrate' | 'skip'>('skip')
   const [businessName, setBusinessName] = useState('')
   const [phone, setPhone] = useState('')
   const phoneDigits = phone.replace(/\D/g, '')
@@ -342,12 +246,11 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!hydrated) return
     try {
-      localStorage.setItem('cal_onboarding_draft', JSON.stringify({
-        step, businessType, cardDesign, locations, clientData, stampsGoal, reward,
-        hasMilestone, milestoneAt, milestoneReward, birthdayAction, businessName, phone, primaryColor,
+      localStorage.setItem('cal_onboarding_draft_v2', JSON.stringify({
+        step, businessType, stampsGoal, reward, businessName, phone, primaryColor,
       }))
     } catch {}
-  }, [hydrated, step, businessType, cardDesign, locations, clientData, stampsGoal, reward, hasMilestone, milestoneAt, milestoneReward, birthdayAction, businessName, phone, primaryColor])
+  }, [hydrated, step, businessType, stampsGoal, reward, businessName, phone, primaryColor])
 
   function navigate(next: number, dir: 'fwd' | 'back' = 'fwd') {
     setAnimDir(dir)
@@ -364,14 +267,7 @@ export default function OnboardingPage() {
   function saveConfig() {
     try {
       localStorage.setItem('cal_onboarding', JSON.stringify({
-        businessType, cardDesign, locations, clientData,
-        stampsGoal, reward,
-        milestones: hasMilestone && milestoneReward
-          ? [{ at: milestoneAt, label: milestoneReward }]
-          : [],
-        collectBirthday: clientData === 'full',
-        birthdayAction,
-        businessName, primaryColor,
+        businessType, stampsGoal, reward, businessName, primaryColor,
         phone: phoneDigits,
       }))
     } catch {}
@@ -382,7 +278,7 @@ export default function OnboardingPage() {
   async function handleGoogle() {
     setAuthLoading(true)
     setAuthError('')
-    track(11, 'auth_click', { method: 'google' })
+    track(3, 'auth_click', { method: 'google' })
     saveConfig()
     await supabase.auth.signOut()
     const { error } = await supabase.auth.signInWithOAuth({
@@ -425,7 +321,7 @@ export default function OnboardingPage() {
     if (!email.trim()) return
     setAuthLoading(true)
     setAuthError('')
-    track(11, 'auth_click', { method: 'email' })
+    track(3, 'auth_click', { method: 'email' })
     saveConfig()
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
@@ -462,7 +358,6 @@ export default function OnboardingPage() {
         <Link href="/" className="text-xl font-extrabold text-zinc-900 tracking-tight">calificar</Link>
 
         <div className="text-right">
-          <p className="text-xs font-bold" style={{ color: '#7C3AED' }}>{meta.est}</p>
           <p className="text-xs text-zinc-400 font-medium">PASO {step + 1} DE {TOTAL_STEPS}</p>
         </div>
       </header>
@@ -486,7 +381,7 @@ export default function OnboardingPage() {
               <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-1">¿Qué tipo de negocio tenés?</h1>
               <p className="text-zinc-500 text-sm mb-4">Armamos tu tarjeta a medida — sellos, recompensas y todo.</p>
               <div className="flex gap-3 text-xs text-zinc-500 mb-5">
-                <span className="flex items-center gap-1"><span style={{ color: '#7C3AED' }}>✓</span> 5 días gratis</span>
+                <span className="flex items-center gap-1"><span style={{ color: '#7C3AED' }}>✓</span> 14 días gratis</span>
                 <span className="flex items-center gap-1"><span style={{ color: '#7C3AED' }}>✓</span> sin tarjeta</span>
               </div>
               <div className="grid grid-cols-3 gap-2 mb-3">
@@ -516,284 +411,51 @@ export default function OnboardingPage() {
             </>
           )}
 
-          {/* ── STEP 1: Cómo premiás la lealtad ───────────────────────────── */}
+          {/* ── STEP 1: Sellos y premio ───────────────────────────────────── */}
           {step === 1 && (
             <>
               <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-1">¿Cómo premiás la lealtad?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Elegí una — podés cambiarla cuando quieras.</p>
+              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">¿Qué premio das?</h1>
+              <p className="text-zinc-500 text-sm mb-5">Elegí cuántos sellos hay que juntar y qué se llevan.</p>
 
-              {/* Stamps card — active */}
-              <button
-                onClick={next}
-                className="w-full bg-white rounded-2xl p-4 border-2 text-left mb-3 transition-all hover:shadow-sm active:scale-[0.99]"
-                style={{ borderColor: '#7C3AED' }}
-              >
-                <div className="rounded-xl p-3 mb-3" style={{ background: '#7C3AED' }}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-7 h-7 rounded-lg bg-white/25 flex items-center justify-center">
-                      <span className="text-white font-bold text-xs">C</span>
-                    </div>
-                    <span className="text-white font-bold text-xs">Tu negocio</span>
-                    <span className="ml-auto text-white/70 text-xs uppercase tracking-wider">Lealtad</span>
-                  </div>
-                  <div className="flex gap-1.5">
-                    {[true, true, true, false, false, false, false, false].map((f, i) => (
-                      <div key={i} className="w-6 h-6 rounded-full" style={{ background: f ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)' }} />
-                    ))}
-                  </div>
-                  <p className="text-white/70 text-xs mt-2">3 de 8 juntados</p>
-                </div>
-                <p className="text-sm font-extrabold text-zinc-900 mb-0.5">Tarjeta de sellos</p>
-                <p className="text-xs text-zinc-500">La tarjeta de sellos que tus clientes ya conocen, ahora en su celular.</p>
-              </button>
-
-              {/* Membership — coming soon */}
-              <div className="w-full bg-white/40 rounded-2xl p-4 border-2 border-dashed border-zinc-200 text-left relative overflow-hidden">
-                <div className="absolute top-3 right-3 bg-zinc-700 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Próximamente</div>
-                <div className="rounded-xl p-3 mb-3 bg-zinc-800 opacity-50">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
-                      <span className="text-white font-bold text-xs">C</span>
-                    </div>
-                    <span className="text-white font-bold text-xs">Tu negocio</span>
-                    <span className="ml-auto bg-yellow-400 text-zinc-900 text-[9px] font-bold px-2 py-0.5 rounded-full">GOLD</span>
-                  </div>
-                  <p className="text-white/50 text-[10px] uppercase tracking-wider">Miembro desde 2025</p>
-                </div>
-                <p className="text-sm font-extrabold text-zinc-500 mb-0.5">Pase de membresía</p>
-                <p className="text-xs text-zinc-400">Niveles, beneficios y acceso VIP — disponible muy pronto.</p>
-              </div>
-              <Hint text="👆 Tocá una opción para seguir" />
-            </>
-          )}
-
-          {/* ── STEP 2: Diseño de tarjeta ──────────────────────────────────── */}
-          {step === 2 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-1">¿Cómo querés que se vea tu tarjeta?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Tocá una — se cambia cuando quieras.</p>
-
-              <button
-                onClick={() => { setCardDesign('template'); track(2, 'select', { value: 'template' }); next() }}
-                className="w-full text-left mb-3 rounded-2xl overflow-hidden border-2 transition-all hover:shadow-md active:scale-[0.99]"
-                style={{ borderColor: cardDesign === 'template' ? '#7C3AED' : '#E4E4E7' }}
-              >
-                <div className="p-4 pb-2" style={{ background: '#7C3AED' }}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-7 h-7 rounded-lg bg-white/25 flex items-center justify-center text-white font-bold text-xs">C</div>
-                    <span className="text-white font-bold text-xs">Tu negocio</span>
-                    <span className="ml-auto text-white/60 text-xs uppercase">Lealtad</span>
-                  </div>
-                  <div className="flex gap-1.5 mb-3">
-                    {[true, true, true, false, false, false, false, false].map((f, i) => (
-                      <div key={i} className="w-6 h-6 rounded-full" style={{ background: f ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)' }} />
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-white p-3">
-                  <p className="text-sm font-extrabold text-zinc-900">Bonita y lista</p>
-                  <p className="text-xs text-zinc-500">Un diseño nuestro, elegante desde el primer día.</p>
-                </div>
-              </button>
-
-              <button
-                onClick={() => { setCardDesign('custom'); track(2, 'select', { value: 'custom' }); next() }}
-                className="w-full text-left rounded-2xl overflow-hidden border-2 border-zinc-200 transition-all hover:shadow-md active:scale-[0.99]"
-              >
-                <div className="p-4 pb-2" style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)' }}>
-                  <div className="absolute top-2 right-2 bg-white/20 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">TU ARTE</div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-7 h-7 rounded-lg bg-white/25 flex items-center justify-center text-white font-bold text-xs">C</div>
-                    <span className="text-white font-bold text-xs">Tu negocio</span>
-                  </div>
-                  <div className="flex gap-1.5 mb-3">
-                    {[true, true, true, false, false, false, false, false].map((f, i) => (
-                      <div key={i} className="w-6 h-6 rounded-full" style={{ background: f ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.25)' }} />
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-white p-3">
-                  <p className="text-sm font-extrabold text-zinc-900">Exactamente como la querés</p>
-                  <p className="text-xs text-zinc-500">Subís tu logo y colores — y no se parece a ninguna.</p>
-                </div>
-              </button>
-              <Hint />
-            </>
-          )}
-
-          {/* ── STEP 3: Dónde vendés ───────────────────────────────────────── */}
-          {step === 3 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-1">¿Dónde vendés?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Elegí la que te queda. Ajustamos todo lo demás.</p>
-              {[
-                { n: 1,  label: 'Un local',       sub: 'Un solo lugar' },
-                { n: 2,  label: 'Dos locales',    sub: '' },
-                { n: 3,  label: 'Tres locales',   sub: '' },
-                { n: 10, label: 'Más de tres',    sub: 'Una cadena de verdad' },
-                { n: 0,  label: 'Solo en línea',  sub: 'Sin local físico' },
-              ].map(opt => (
+              <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1 mb-2">Cantidad de sellos</p>
+              <div className="flex items-center justify-center gap-6 mb-2">
                 <button
-                  key={opt.n}
-                  onClick={() => { setLocations(opt.n); track(3, 'select', { value: opt.n, label: opt.label }); next() }}
-                  className="w-full bg-white rounded-2xl p-4 border-2 mb-2 flex items-center gap-3 text-left transition-all hover:shadow-sm active:scale-[0.99]"
-                  style={{ borderColor: locations === opt.n ? '#7C3AED' : '#E4E4E7' }}
-                >
-                  <span
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold text-white flex-shrink-0"
-                    style={{ background: locations === opt.n ? '#7C3AED' : '#D4D4D8' }}
-                  >
-                    {opt.n === 10 ? '3+' : opt.n === 0 ? '📱' : opt.n}
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-zinc-900">{opt.label}</p>
-                    {opt.sub && <p className="text-xs text-zinc-500">{opt.sub}</p>}
-                  </div>
-                </button>
-              ))}
-              <Hint />
-            </>
-          )}
-
-          {/* ── STEP 4: Qué querés saber de tus clientes ──────────────────── */}
-          {step === 4 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-1">¿Qué querés saber de tus clientes?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Ejemplos — tocá el más parecido.</p>
-              <div className="grid grid-cols-2 gap-3">
-                {/* Basic */}
-                <button
-                  onClick={() => { setClientData('basic'); track(4, 'select', { value: 'basic' }); next() }}
-                  className="bg-white rounded-2xl p-4 border-2 text-left transition-all hover:shadow-sm active:scale-[0.99]"
-                  style={{ borderColor: clientData === 'basic' ? '#7C3AED' : '#E4E4E7' }}
-                >
-                  <div className="border border-zinc-200 rounded-xl p-2 mb-3 space-y-1.5">
-                    <div className="flex items-center gap-1.5 bg-zinc-50 rounded-lg px-2 py-1.5">
-                      <span className="text-zinc-400 text-xs">👤</span>
-                      <span className="text-xs text-zinc-400">Nombre</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-zinc-50 rounded-lg px-2 py-1.5">
-                      <span className="text-zinc-400 text-xs">📱</span>
-                      <span className="text-xs text-zinc-400">Celular</span>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-xs text-zinc-400 mt-1.5">2 CAMPOS</div>
-                    </div>
-                  </div>
-                  <p className="text-xs font-extrabold text-zinc-900 mb-0.5">Lo esencial</p>
-                  <p className="text-xs text-zinc-500">Rápido de llenar, casi nadie lo abandona.</p>
-                </button>
-
-                {/* Full */}
-                <button
-                  onClick={() => { setClientData('full'); track(4, 'select', { value: 'full' }); next() }}
-                  className="bg-white rounded-2xl p-4 border-2 text-left transition-all hover:shadow-sm active:scale-[0.99]"
-                  style={{ borderColor: clientData === 'full' ? '#7C3AED' : '#E4E4E7' }}
-                >
-                  <div className="border border-zinc-200 rounded-xl p-2 mb-3 space-y-1.5">
-                    <div className="flex items-center gap-1.5 bg-zinc-50 rounded-lg px-2 py-1.5">
-                      <span className="text-zinc-400 text-xs">👤</span>
-                      <span className="text-xs text-zinc-400">Nombre</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-zinc-50 rounded-lg px-2 py-1.5">
-                      <span className="text-zinc-400 text-xs">📱</span>
-                      <span className="text-xs text-zinc-400">Celular</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-zinc-50 rounded-lg px-2 py-1.5">
-                      <span className="text-xs">🎂</span>
-                      <span className="text-xs text-zinc-400">Cumpleaños</span>
-                    </div>
-                    <div className="text-xs text-zinc-400 text-center mt-1">LOS QUE VOS QUERÁS</div>
-                  </div>
-                  <p className="text-xs font-extrabold text-zinc-900 mb-0.5">Quiero conocerlos</p>
-                  <p className="text-xs text-zinc-500">Vos decidís qué más preguntar.</p>
-                </button>
-              </div>
-              <Hint />
-            </>
-          )}
-
-          {/* ── STEP 5: Cuántos sellos ─────────────────────────────────────── */}
-          {step === 5 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">¿Cuántos sellos llenan la tarjeta?</h1>
-              <p className="text-zinc-500 text-sm mb-6">
-                De 4 a 12 funciona mejor.{' '}
-                <strong style={{ color: '#7C3AED' }}>El punto dulce son 8</strong>{' '}
-                — frecuente para sentirse ganable, lejano para sentirse merecido.
-              </p>
-
-              <div className="flex items-center justify-center gap-6 mb-6">
-                <button
+                  type="button"
+                  aria-label="Un sello menos"
                   onClick={() => setStampsGoal(g => Math.max(4, g - 1))}
-                  className="w-12 h-12 rounded-full bg-white border-2 border-zinc-200 text-xl font-bold text-zinc-600 flex items-center justify-center hover:border-violet-400 transition-colors active:scale-95"
+                  className="w-12 h-12 rounded-full bg-white border-2 border-zinc-200 text-xl font-bold text-zinc-600 hover:border-violet-400 active:scale-95"
                 >−</button>
-                <div
-                  className="w-20 h-20 rounded-full flex flex-col items-center justify-center text-white font-extrabold shadow-lg transition-all duration-200"
-                  style={{ background: primaryColor }}
-                >
-                  <span className="text-3xl leading-none">{stampsGoal}</span>
-                  <span className="text-[10px] font-bold opacity-70 mt-0.5">SELLOS</span>
-                </div>
+                <span className="text-4xl font-extrabold text-zinc-900 w-16 text-center tabular-nums">{stampsGoal}</span>
                 <button
+                  type="button"
+                  aria-label="Un sello más"
                   onClick={() => setStampsGoal(g => Math.min(12, g + 1))}
-                  className="w-12 h-12 rounded-full bg-white border-2 border-zinc-200 text-xl font-bold text-zinc-600 flex items-center justify-center hover:border-violet-400 transition-colors active:scale-95"
+                  className="w-12 h-12 rounded-full bg-white border-2 border-zinc-200 text-xl font-bold text-zinc-600 hover:border-violet-400 active:scale-95"
                 >+</button>
               </div>
+              <p className="text-center text-xs text-zinc-400 mb-5">Lo más usado son 8.</p>
 
-              <StampGrid total={stampsGoal} color={primaryColor} />
-
-              <button
-                onClick={() => { track(5, 'step_complete', { stamps_goal: stampsGoal }); next() }}
-                className="mt-5 w-full text-white font-bold py-4 rounded-2xl text-sm transition-all active:scale-[0.98]"
-                style={{ background: primaryColor }}
-              >
-                Se ve bien →
-              </button>
-            </>
-          )}
-
-          {/* ── STEP 6: Premio ─────────────────────────────────────────────── */}
-          {step === 6 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">¿Qué reciben los frecuentes?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Cuando llenen su tarjeta, esto es lo que reciben.</p>
-
-              <div
-                className="rounded-2xl px-5 py-3 text-center mb-5 font-semibold text-zinc-700"
-                style={{ background: 'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%)' }}
-              >
-                <span style={{ color: primaryColor }}>{stampsGoal} sellos</span>
-                {' = '}
-                <span className="italic text-zinc-500">{reward || 'lo que reciben'}</span>
-              </div>
-
+              <label htmlFor="reward" className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1">El premio</label>
               <input
+                id="reward"
                 type="text"
                 value={reward}
                 onChange={e => setReward(e.target.value)}
-                placeholder="ej. 50% en el segundo producto"
-                className="w-full border-2 border-zinc-200 focus:border-violet-500 rounded-2xl px-4 py-3.5 text-sm font-semibold focus:outline-none transition-colors mb-3 bg-white"
-                autoFocus
+                placeholder="ej. Café gratis"
+                className="w-full mt-1 mb-3 border-2 border-zinc-200 focus:border-violet-500 rounded-2xl px-4 py-3.5 text-sm font-semibold focus:outline-none bg-white"
               />
-
-              <p className="text-xs text-zinc-400 mb-3 font-medium">O elegí uno rápido:</p>
               <div className="flex flex-wrap gap-2 mb-6">
                 {quickRewardsFor(businessType).map(r => (
                   <button
                     key={r}
+                    type="button"
                     onClick={() => setReward(r)}
                     className="px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-all"
                     style={{
-                      borderColor: reward === r ? primaryColor : '#E4E4E7',
+                      borderColor: reward === r ? '#7C3AED' : '#E4E4E7',
                       background: reward === r ? '#EDE9FE' : 'white',
-                      color: reward === r ? primaryColor : '#52525B',
+                      color: reward === r ? '#7C3AED' : '#52525B',
                     }}
                   >{r}</button>
                 ))}
@@ -801,165 +463,32 @@ export default function OnboardingPage() {
 
               <button
                 disabled={!reward.trim()}
-                onClick={() => { track(6, 'step_complete', { reward, is_quick_pick: quickRewardsFor(businessType).includes(reward) }); next() }}
-                className="w-full text-white font-bold py-4 rounded-2xl text-sm transition-all disabled:opacity-40 active:scale-[0.98]"
-                style={{ background: primaryColor }}
-              >Se ve bien →</button>
+                onClick={() => { track(1, 'step_complete', { stamps_goal: stampsGoal, reward }); next() }}
+                className="w-full bg-violet-600 text-white font-bold py-4 rounded-2xl text-sm disabled:opacity-40 active:scale-[0.98]"
+              >Continuar →</button>
             </>
           )}
 
-          {/* ── STEP 7: Premios intermedios ────────────────────────────────── */}
-          {step === 7 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">¿Querés dar premios en el camino?</h1>
-              <p className="text-zinc-500 text-sm mb-5">
-                Por ejemplo: a la 3ª compra un 20% off, a la 5ª un 30% off — el contador se reinicia automáticamente.
-              </p>
-
-              {/* Yes option */}
-              <button
-                onClick={() => { setHasMilestone(true) }}
-                className="w-full bg-white rounded-2xl p-4 border-2 text-left mb-3 transition-all hover:shadow-sm"
-                style={{ borderColor: hasMilestone ? primaryColor : '#E4E4E7' }}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style={{ background: hasMilestone ? '#EDE9FE' : '#F4F4F5' }}>🏅</div>
-                  <div>
-                    <p className="text-sm font-extrabold text-zinc-900">Sí, quiero premios intermedios</p>
-                    <p className="text-xs text-zinc-500">Automatico. Tus clientes los reciben sin que vos hagas nada.</p>
-                  </div>
-                </div>
-
-                {hasMilestone && (
-                  <div className="mt-4 pt-4 border-t border-zinc-100 space-y-3" onClick={e => e.stopPropagation()}>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-zinc-500 font-medium whitespace-nowrap">A los</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={stampsGoal - 1}
-                        value={milestoneAt}
-                        onChange={e => setMilestoneAt(Number(e.target.value))}
-                        className="w-16 border-2 border-zinc-200 focus:border-violet-400 rounded-xl px-2 py-1.5 text-center text-sm font-bold focus:outline-none"
-                      />
-                      <span className="text-xs text-zinc-500 font-medium">sellos, dales:</span>
-                    </div>
-                    <input
-                      type="text"
-                      value={milestoneReward}
-                      onChange={e => setMilestoneReward(e.target.value)}
-                      placeholder="ej. 20% de descuento"
-                      className="w-full border-2 border-zinc-200 focus:border-violet-400 rounded-xl px-3 py-2 text-sm focus:outline-none"
-                    />
-                    <p className="text-xs text-zinc-400">Podés agregar más desde el panel después.</p>
-                  </div>
-                )}
-              </button>
-
-              {/* No option */}
-              <button
-                onClick={() => { setHasMilestone(false); track(7, 'select', { value: 'none' }); next() }}
-                className="w-full bg-white/60 rounded-2xl p-4 border-2 border-zinc-200 flex items-center gap-3 text-left hover:bg-white transition-all"
-              >
-                <div className="w-8 h-8 rounded-xl bg-zinc-100 flex items-center justify-center text-lg flex-shrink-0">🎯</div>
-                <div>
-                  <p className="text-sm font-extrabold text-zinc-900">Solo el premio final</p>
-                  <p className="text-xs text-zinc-500">Clásico. Un premio al completar la tarjeta.</p>
-                </div>
-              </button>
-
-              {hasMilestone && (
-                <button
-                  onClick={next}
-                  className="mt-4 w-full text-white font-bold py-4 rounded-2xl text-sm transition-all active:scale-[0.98]"
-                  style={{ background: primaryColor }}
-                >
-                  Se ve bien →
-                </button>
-              )}
-            </>
-          )}
-
-          {/* ── STEP 8: Cumpleaños ─────────────────────────────────────────── */}
-          {step === 8 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">¿Querés hacer algo especial en el cumpleaños de tus clientes?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Calificar lo hace por vos, todo el año — tocá uno.</p>
-
-              {/* Yes */}
-              <button
-                onClick={() => {
-                  setBirthdayAction('celebrate')
-                  // Si eligió "Lo esencial" (sin cumpleaños), activamos el campo automáticamente
-                  if (clientData === 'basic') setClientData('full')
-                  track(8, 'select', { value: 'celebrate', auto_upgraded_birthday: clientData === 'basic' })
-                  next()
-                }}
-                className="w-full bg-white rounded-2xl p-4 border-2 mb-3 text-left transition-all hover:shadow-sm active:scale-[0.99]"
-                style={{ borderColor: birthdayAction === 'celebrate' ? primaryColor : '#E4E4E7', borderWidth: '2px' }}
-              >
-                <div
-                  className="text-xs font-bold text-white px-2 py-0.5 rounded-full inline-block mb-3"
-                  style={{ background: primaryColor }}
-                >RECOMENDADO</div>
-                <div className="space-y-2 mb-3">
-                  {['Nunca se te pasa un cumpleaños', 'Les avisás antes para que vengan', 'Regalo automático en su día'].map((feat, i) => (
-                    <div key={i} className="flex items-center gap-2 text-xs text-zinc-600">
-                      <span style={{ color: primaryColor }}>✓</span> {feat}
-                    </div>
-                  ))}
-                </div>
-                <p className="text-sm font-extrabold text-zinc-900">Sí, celebrarlos</p>
-                <p className="text-xs text-zinc-500">Automático. Vos solo entregás el regalo.</p>
-                {/* Aviso sutil cuando el usuario eligió "Lo esencial" antes */}
-                {clientData === 'basic' && (
-                  <p className="text-xs mt-2 font-semibold" style={{ color: primaryColor }}>
-                    🎂 Activamos la fecha de cumpleaños en tu formulario
-                  </p>
-                )}
-              </button>
-
-              {/* No */}
-              <button
-                onClick={() => { setBirthdayAction('skip'); track(8, 'select', { value: 'skip' }); next() }}
-                className="w-full bg-white/60 rounded-2xl p-4 border-2 border-zinc-200 flex items-center gap-3 text-left hover:bg-white transition-all"
-              >
-                <div className="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-lg flex-shrink-0">📅</div>
-                <div>
-                  <p className="text-sm font-extrabold text-zinc-900">Ahora no</p>
-                  <p className="text-xs text-zinc-500">Solo sellos y premio. Lo activás después.</p>
-                </div>
-              </button>
-              <Hint />
-            </>
-          )}
-
-          {/* ── STEP 9: Nombre del negocio ─────────────────────────────────── */}
-          {step === 9 && (
+          {/* ── STEP 2: Nombre, WhatsApp y color ──────────────────────────── */}
+          {step === 2 && (
             <>
               <Chip meta={meta} />
               <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">¿Cómo se llama tu negocio?</h1>
-              <p className="text-zinc-500 text-sm mb-5">Esto es lo que verán tus clientes en su tarjeta. Lo podés cambiar cuando quieras.</p>
+              <p className="text-zinc-500 text-sm mb-5">Es lo que van a ver tus clientes en su tarjeta.</p>
 
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1">Nombre del negocio</label>
-              <div className="relative mt-1 mb-5">
-                <input
-                  type="text"
-                  value={businessName}
-                  onChange={e => setBusinessName(e.target.value)}
-                  placeholder="Ej: La Esquina Café"
-                  className="w-full border-2 border-violet-400 rounded-2xl px-4 py-3.5 text-sm font-semibold focus:outline-none bg-white pr-12"
-                  autoFocus
-                />
-                {businessName && (
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2" style={{ color: primaryColor }}>✓</span>
-                )}
-              </div>
-
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1">Tu número de WhatsApp</label>
+              <label htmlFor="biz" className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1">Nombre del negocio</label>
               <input
+                id="biz"
+                type="text"
+                value={businessName}
+                onChange={e => setBusinessName(e.target.value)}
+                placeholder="Ej: La Esquina Café"
+                className="w-full mt-1 mb-4 border-2 border-zinc-200 focus:border-violet-500 rounded-2xl px-4 py-3.5 text-sm font-semibold focus:outline-none bg-white"
+              />
+
+              <label htmlFor="wa" className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1">Tu número de WhatsApp</label>
+              <input
+                id="wa"
                 type="tel"
                 inputMode="tel"
                 value={phone}
@@ -967,69 +496,36 @@ export default function OnboardingPage() {
                 placeholder="Ej: 11 2345 6789"
                 className="w-full mt-1 mb-1 border-2 border-zinc-200 focus:border-violet-400 rounded-2xl px-4 py-3.5 text-sm font-semibold focus:outline-none bg-white"
               />
-              <p className="text-[11px] text-zinc-400 px-1 mb-5">Con código de área, sin el 0 ni el 15.</p>
+              <p className="text-[11px] text-zinc-400 px-1 mb-4">Con código de área, sin el 0 ni el 15.</p>
+
+              <p className="text-xs font-bold uppercase tracking-wider text-zinc-500 px-1 mb-2">Color de la tarjeta</p>
+              <div className="flex gap-3 mb-5">
+                {COLORS.map(c => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={c.label}
+                    aria-pressed={primaryColor === c.hex}
+                    onClick={() => { setPrimaryColor(c.hex); track(2, 'select', { color: c.id, hex: c.hex }) }}
+                    className="w-10 h-10 rounded-full border-2 border-white"
+                    style={{ background: c.hex, boxShadow: primaryColor === c.hex ? `0 0 0 3px ${c.hex}` : 'none' }}
+                  />
+                ))}
+              </div>
 
               <CardPreview name={businessName} color={primaryColor} goal={stampsGoal} reward={reward} icon={BUSINESS_TYPES.find(t => t.id === businessType)?.icon ?? '⭐'} />
 
               <button
                 disabled={!businessName.trim() || !phoneOk}
                 onClick={next}
-                className="w-full text-white font-bold py-4 rounded-2xl text-sm transition-all disabled:opacity-40 active:scale-[0.98]"
+                className="w-full text-white font-bold py-4 rounded-2xl text-sm disabled:opacity-40 active:scale-[0.98]"
                 style={{ background: primaryColor }}
               >Continuar →</button>
             </>
           )}
 
-          {/* ── STEP 10: Colores ───────────────────────────────────────────── */}
-          {step === 10 && (
-            <>
-              <Chip meta={meta} />
-              <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">
-                ¿Qué estilo va con {businessName || 'tu negocio'}?
-              </h1>
-              <p className="text-zinc-500 text-sm mb-5">Tocá uno — cada color se puede ajustar después.</p>
-
-              <CardPreview name={businessName} color={primaryColor} goal={stampsGoal} reward={reward} icon={BUSINESS_TYPES.find(t => t.id === businessType)?.icon ?? '⭐'} />
-
-              {/* Color grid */}
-              <div className="grid grid-cols-3 gap-2 mb-5">
-                {COLORS.map(c => (
-                  <button
-                    key={c.id}
-                    onClick={() => { setPrimaryColor(c.hex); track(10, 'select', { color: c.id, hex: c.hex }) }}
-                    className="rounded-xl overflow-hidden border-2 transition-all active:scale-95"
-                    style={{ borderColor: primaryColor === c.hex ? c.hex : 'transparent' }}
-                  >
-                    <div className="p-2.5" style={{ background: c.hex }}>
-                      <p className="text-white text-xs font-extrabold truncate">{businessName || 'Tu negocio'}</p>
-                      <div className="flex gap-1 mt-1.5">
-                        {[true, true, false, false].map((f, i) => (
-                          <div key={i} className="w-4 h-4 rounded-full" style={{ background: f ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)' }} />
-                        ))}
-                      </div>
-                      <div className="flex gap-0.5 mt-1 w-8 h-1 rounded-full bg-white/50">
-                        <div className="w-4 h-1 rounded-full bg-white" />
-                      </div>
-                    </div>
-                    <div className="bg-white py-1.5 text-center">
-                      <p className="text-xs font-bold text-zinc-700">{c.label}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              <button
-                onClick={next}
-                className="w-full text-white font-bold py-4 rounded-2xl text-sm transition-all active:scale-[0.98]"
-                style={{ background: primaryColor }}
-              >Continuar →</button>
-
-              <p className="text-center text-xs text-zinc-400 mt-3">Esto es solo el comienzo — logo, colores y cada detalle se pueden personalizar después.</p>
-            </>
-          )}
-
-          {/* ── STEP 11: Auth ──────────────────────────────────────────────── */}
-          {step === 11 && (
+          {/* ── STEP 3: Cuenta ────────────────────────────────────────────── */}
+          {step === 3 && (
             <>
               <Chip meta={meta} />
               <h1 className="text-3xl font-extrabold text-zinc-900 leading-tight mb-2">
@@ -1049,11 +545,8 @@ export default function OnboardingPage() {
                 {[
                   { icon: '🏪', label: 'NEGOCIO',          value: businessName },
                   { icon: '🎯', label: 'TIPO DE PROGRAMA',  value: `Sellos · se llena con ${stampsGoal}` },
-                  ...(hasMilestone && milestoneReward.trim()
-                    ? [{ icon: '🏅', label: 'PREMIO EN EL CAMINO', value: `${milestoneReward.trim()} a los ${milestoneAt} sellos` }]
-                    : []),
                   { icon: '🎁', label: 'QUÉ RECIBEN',       value: reward },
-                  { icon: '🚀', label: 'PLAN',              value: 'Gratis por 5 días, sin tarjeta' },
+                  { icon: '🚀', label: 'PLAN',              value: 'Gratis por 14 días, sin tarjeta' },
                 ].map(row => (
                   <div key={row.label} className="flex items-start gap-3 py-2.5 border-b border-zinc-100 last:border-0">
                     <span className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-sm flex-shrink-0">{row.icon}</span>

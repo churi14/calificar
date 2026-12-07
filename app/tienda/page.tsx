@@ -312,9 +312,9 @@ export default function TiendaPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/register"
+              <Link href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local."
                 className="w-full flex items-center justify-center border border-white/20 text-white font-bold py-3.5 rounded-full hover:bg-white/5 transition-colors text-sm">
-                Empezar ahora
+                Consultar por WhatsApp
               </Link>
             </div>
 

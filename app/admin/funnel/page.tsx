@@ -3,18 +3,10 @@
 import { useEffect, useState } from 'react'
 
 const STEP_LABELS: Record<string, string> = {
-  tipo_negocio:        '1. Tipo de negocio',
-  tipo_programa:       '2. Tipo de programa',
-  diseno_tarjeta:      '3. Diseño de tarjeta',
-  donde_vendes:        '4. Dónde vendés',
-  datos_clientes:      '5. Datos de clientes',
-  cantidad_sellos:     '6. Cantidad de sellos',
-  premio_final:        '7. Premio final',
-  premios_intermedios: '8. Premios intermedios',
-  cumpleanios:         '9. Cumpleaños',
-  nombre_negocio:      '10. Nombre del negocio',
-  colores:             '11. Colores',
-  registro:            '12. Registro',
+  v2_rubro:    '1. Tipo de negocio',
+  v2_premio:   '2. Sellos y premio',
+  v2_negocio:  '3. Nombre y WhatsApp',
+  v2_registro: '4. Cuenta',
 }
 
 const TIPO_LABELS: Record<string, string> = {
@@ -40,7 +32,6 @@ type FunnelData = {
   conversion_rate: number
   tipo_negocio: Record<string, number>
   colores: Record<string, number>
-  cumple: Record<string, number>
   stamps_goal_dist: Record<number, number>
   auth_methods: Record<string, number>
   recent: { session_id: string; step_name: string; event: string; data: Record<string, unknown>; created_at: string }[]
@@ -86,7 +77,7 @@ export default function FunnelPage() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-extrabold text-zinc-900">Funnel de Onboarding</h1>
-            <p className="text-zinc-500 text-sm">¿Dónde abandona la gente el wizard?</p>
+            <p className="text-zinc-500 text-sm">Dónde abandona la gente el alta (cuenta desde el alta de 4 pasos)</p>
           </div>
           <button
             onClick={() => { setLoading(true); fetch('/api/admin/funnel').then(r => r.json()).then(d => { setData(d); setLoading(false) }) }}
@@ -217,7 +208,7 @@ export default function FunnelPage() {
             )}
           </div>
 
-          {/* Auth methods + cumple */}
+          {/* Auth methods */}
           <div className="bg-white rounded-2xl border border-zinc-200 p-5 space-y-4">
             <div>
               <h2 className="text-sm font-bold text-zinc-700 uppercase tracking-wide mb-3">Método de registro</h2>
@@ -231,25 +222,6 @@ export default function FunnelPage() {
                       <div key={m} className="flex items-center gap-2">
                         <span className="text-xs text-zinc-600 w-16 capitalize">{m === 'google' ? '🔵 Google' : '✉️ Email'}</span>
                         <Bar value={c} max={maxM} />
-                        <span className="text-xs font-bold text-zinc-700 w-5 text-right">{c}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-zinc-700 uppercase tracking-wide mb-3">Cumpleaños</h2>
-              {Object.keys(data.cumple).length === 0 ? (
-                <p className="text-zinc-400 text-sm">Sin datos aún.</p>
-              ) : (
-                <div className="space-y-2">
-                  {Object.entries(data.cumple).map(([v, c]) => {
-                    const maxCu = Math.max(...Object.values(data.cumple))
-                    return (
-                      <div key={v} className="flex items-center gap-2">
-                        <span className="text-xs text-zinc-600 w-20">{v === 'celebrate' ? '🎂 Celebrar' : '⏭️ Ahora no'}</span>
-                        <Bar value={c} max={maxCu} />
                         <span className="text-xs font-bold text-zinc-700 w-5 text-right">{c}</span>
                       </div>
                     )

@@ -38,8 +38,8 @@ const PLANES = [
       'Soporte por WhatsApp',
     ],
     note: null as string | null,
-    cta: 'Empezar ahora',
-    ctaHref: '/register',
+    cta: 'Consultar por WhatsApp',
+    ctaHref: WA,
     ctaStyle: 'border',
   },
   {
@@ -234,10 +234,10 @@ export default function PreciosPage() {
       <section className="px-6 pb-20">
         <div className="max-w-2xl mx-auto rounded-3xl p-10 text-center" style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(99,102,241,0.08) 100%)', border: '1px solid rgba(124,58,237,0.25)' }}>
           <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">Arrancamos?</h2>
-          <p className="text-slate-400 mb-8 max-w-md mx-auto text-sm">Registrate, configurá tu local en 3 pasos y empezá a recibir más reseñas esta semana.</p>
+          <p className="text-slate-400 mb-8 max-w-md mx-auto text-sm">Escribinos, te dejamos el local configurado y empezá a recibir más reseñas esta semana.</p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Link href="/register" className="inline-flex items-center bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-full transition-colors text-sm shadow-lg shadow-violet-900/40">
-              Crear cuenta gratis
+            <Link href="https://wa.me/5491123867934?text=Hola!%20Quiero%20info%20sobre%20Calificar%20para%20mi%20local." className="inline-flex items-center bg-violet-600 hover:bg-violet-500 text-white font-bold px-8 py-4 rounded-full transition-colors text-sm shadow-lg shadow-violet-900/40">
+              Consultar por WhatsApp
             </Link>
             <a href={WA} target="_blank" className="inline-flex items-center border border-white/15 hover:border-white/25 hover:bg-white/5 text-white font-semibold px-8 py-4 rounded-full transition-all text-sm">
               Hablar por WhatsApp

@@ -80,7 +80,7 @@ export default function QRLandingPage() {
             <Link href="/login" className="text-sm font-semibold text-slate-400 hover:text-white transition-colors">
               Iniciar sesión
             </Link>
-            <Link href="/register"
+            <Link href="/qr/register"
               className="bg-violet-600 text-white font-bold text-sm px-5 py-2.5 rounded-full hover:bg-violet-500 transition-colors">
               Crear cuenta gratis
             </Link>
@@ -103,7 +103,7 @@ export default function QRLandingPage() {
             Estadísticas de scans incluidas. Gratis.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link href="/register"
+            <Link href="/qr/register"
               className="bg-violet-600 text-white font-bold text-base px-8 py-4 rounded-full hover:bg-violet-500 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-900/40">
               Crear mi QR gratis →
             </Link>
@@ -242,7 +242,7 @@ export default function QRLandingPage() {
           <p className="text-slate-400 mb-8">
             Sin tarjeta. Sin vencimiento. El QR que creás hoy dura para siempre.
           </p>
-          <Link href="/register"
+          <Link href="/qr/register"
             className="inline-flex items-center gap-2 bg-violet-600 text-white font-bold text-base px-8 py-4 rounded-full hover:bg-violet-500 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-violet-900/40">
             Crear mi cuenta gratis →
           </Link>

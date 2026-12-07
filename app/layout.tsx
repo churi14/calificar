@@ -3,6 +3,7 @@ import { Poppins, Inter } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import ConditionalWhatsApp from '@/components/ConditionalWhatsApp'
+import { PLAN_PRICES_ARS } from '@/lib/plans'
 
 const GA_ID = 'G-TXJKY9DTWY'
 
@@ -73,15 +74,13 @@ const jsonLd = {
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   url: SITE_URL,
-  description: DEFAULT_DESCRIPTION,
+  description: 'Tarjeta de sellos digital y reseñas de Google para negocios en Argentina.',
   offers: {
-    '@type': 'Offer',
-    price: '5000',
+    '@type': 'AggregateOffer',
+    lowPrice: String(PLAN_PRICES_ARS.starter),
+    highPrice: String(PLAN_PRICES_ARS.ultimate),
     priceCurrency: 'ARS',
-    priceSpecification: {
-      '@type': 'UnitPriceSpecification',
-      billingDuration: 'P1M',
-    },
+    offerCount: 3,
   },
   provider: {
     '@type': 'Organization',

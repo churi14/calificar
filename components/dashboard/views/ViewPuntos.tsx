@@ -2,6 +2,7 @@
 
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { TillContext } from '@/components/dashboard/till-context'
+import { InstallAppButton } from '@/components/negocio/InstallApp'
 import { fmtARS } from '@/lib/plans'
 import {
   DEFAULT_POINTS_RULES, cashbackPercent, cleanDni, computeSale, earnedPoints, isValidDni, pesosAvailable,
@@ -282,6 +283,8 @@ export default function ViewPuntos({
           Los puntos por compra no están incluidos en tu plan actual.
         </p>
       )}
+
+      <InstallAppButton />
 
       {birthdaysToday.length > 0 && (
         <p role="status" className="mb-6 rounded-2xl border border-pink-200 bg-pink-50 px-5 py-4 text-sm text-pink-900">

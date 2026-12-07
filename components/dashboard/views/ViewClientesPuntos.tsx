@@ -21,14 +21,17 @@ interface Props {
   /** El dueño ve todos los locales y puede borrar; el equipo no */
   isOwner: boolean
   onClientDeleted: (cardId: string) => void
+  initialSearch?: { q: string; n: number }
 }
 
 /** Clientes de un programa de puntos: separados por local, con un solo saldo para todos */
-export default function ViewClientesPuntos({ program, selectedProgram, accessToken, branches, currentBranch, isOwner, onClientDeleted }: Props) {
+export default function ViewClientesPuntos({ program, selectedProgram, accessToken, branches, currentBranch, isOwner, onClientDeleted, initialSearch }: Props) {
   const several = branches.length > 1
   const [scope, setScope] = useState(several ? currentBranch : 'all')
   const [clients, setClients] = useState<Client[] | null>(null)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(initialSearch?.q ?? '')
+  // Búsqueda hecha desde el menú lateral
+  useEffect(() => { if (initialSearch?.n) setSearch(initialSearch.q) }, [initialSearch?.n, initialSearch?.q])
   const [error, setError] = useState('')
   const rules = rulesFromRow(program as unknown as Record<string, unknown>)
 

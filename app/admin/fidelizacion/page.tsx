@@ -57,6 +57,7 @@ export default function AdminFidelizacionPage() {
   const [programs, setPrograms] = useState<Program[]>([])
   const [businesses, setBusinesses] = useState<Business[]>([])
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [form, setForm] = useState(EMPTY_FORM)
@@ -753,7 +754,19 @@ export default function AdminFidelizacionPage() {
         </div>
       ) : (
         <div className="grid gap-4">
-          {programs.map(p => {
+          <input
+            type="search"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Buscar por negocio, email o teléfono"
+            aria-label="Buscar programas"
+            className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:border-gray-400"
+          />
+          {programs.filter(p => {
+            const text = query.trim().toLowerCase()
+            return !text || [p.name, p.businesses?.name, p.businesses?.owner_email, p.businesses?.whatsapp_number]
+              .some(v => v?.toLowerCase().includes(text))
+          }).map(p => {
             const cardCount = p.loyalty_cards?.[0]?.count ?? 0
 
             return (
@@ -800,7 +813,7 @@ export default function AdminFidelizacionPage() {
                     </button>
                     <button
                       onClick={() => handleDelete(p.id, p.name)}
-                      className="text-xs text-red-400 font-semibold hover:underline"
+                      className="ml-4 pl-4 border-l border-gray-200 text-xs text-red-400 font-semibold hover:underline"
                     >
                       Borrar
                     </button>

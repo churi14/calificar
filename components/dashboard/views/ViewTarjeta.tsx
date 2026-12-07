@@ -21,7 +21,7 @@ const PLANS = [
     sub: '$333/día · menos que un café',
     desc: 'PARA TU NEGOCIO',
     features: ['Tarjeta digital con tu logo', 'QR listo para imprimir', 'Sello rápido, manual o escaneando al cliente', 'Cupones únicos para canjear los premios', 'Lista de clientes y panel', '1 local'],
-    pills: ['Tarjetas ilimitadas', 'Notificaciones ilimitadas'],
+    pills: ['Tarjetas ilimitadas'],
     cta: 'Activar Starter',
     highlight: false,
     badge: undefined as string | undefined,
@@ -33,7 +33,7 @@ const PLANS = [
     period: 'ARS / mes',
     sub: '$833/día · menos que un café',
     desc: 'PARA DESTACAR',
-    features: ['Todo lo de Starter', 'Avisos ilimitados al celular, también a grupos de clientes', 'Cumpleaños, reseñas de Google y recuperación de clientes', 'Referidos y aviso al pasar cerca del local', 'Google Wallet y diseño completo', 'Premios en el camino y exportar clientes', 'Hasta 3 locales con métricas de cada uno', 'Soporte prioritario'],
+    features: ['Todo lo de Starter', 'Avisos ilimitados al celular, también a grupos de clientes', 'Cumpleaños, reseñas de Google y recuperación de clientes', 'Referidos y aviso al pasar cerca del local', 'Google Wallet y diseño completo', 'Premios en el camino y exportar clientes', 'Hasta 3 locales con métricas de cada uno'],
     pills: ['Tarjetas ilimitadas', 'Notificaciones ilimitadas'],
     cta: 'Activar Pro',
     highlight: true,
@@ -93,7 +93,7 @@ function PlansModal({ onClose }: { onClose: () => void }) {
       <div className="bg-zinc-950 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl">
         <div className="relative px-7 pt-6 pb-5 text-center border-b border-zinc-800">
           <button onClick={onClose} className="absolute right-5 top-5 text-zinc-500 hover:text-zinc-300 text-xl leading-none">✕</button>
-          <div className="inline-block bg-violet-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3">5 DÍAS GRATIS</div>
+          <div className="inline-block bg-violet-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3">14 DÍAS GRATIS</div>
           <h2 className="text-xl font-extrabold text-white">Probá gratis y empezá a fidelizar desde el primer día.</h2>
           <p className="text-zinc-400 text-sm mt-1">Sin tarjeta de crédito. Sin compromiso.</p>
         </div>
@@ -140,7 +140,7 @@ function PlansModal({ onClose }: { onClose: () => void }) {
         </div>
         {err && <p className="text-red-400 text-xs text-center pb-3">{err}</p>}
         <div className="pb-5 text-center">
-          <p className="text-xs text-zinc-500">¿Tenés dudas? <a href="mailto:hola@calificar.com.ar" className="text-violet-400 underline">Escribinos</a> y te ayudamos.</p>
+          <p className="text-xs text-zinc-500">¿Tenés dudas? <a href="https://wa.me/5491123867934?text=Hola!%20Tengo%20una%20consulta%20sobre%20Calificar." target="_blank" rel="noopener noreferrer" className="text-violet-400 underline">Escribinos</a> y te ayudamos.</p>
         </div>
       </div>
     </div>
@@ -422,7 +422,7 @@ export default function ViewTarjeta({
                 <div className="w-14 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                   style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}>
                   {program.logo_url
-                    ? <img src={program.logo_url} alt="" className="w-10 h-8 object-contain" style={{ filter: 'brightness(0) invert(1)' }} />
+                    ? <img src={program.logo_url} alt="" className="w-10 h-8 object-contain bg-white rounded-md p-0.5" />
                     : <span className="text-white font-extrabold text-xs">{program.name.charAt(0)}</span>
                   }
                 </div>

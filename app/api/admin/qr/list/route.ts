@@ -18,11 +18,19 @@ export async function GET() {
   }
 
   const serviceClient = createServiceClient()
-  const { data } = await serviceClient
-    .from('qr_redirects')
-    .select('code, business_name, google_url, activated, scan_count, created_at, activated_at, client_id, notes, buyer_name, buyer_phone, owner_id, label')
-    .order('created_at', { ascending: false })
-    .limit(500)
+  // Todos los códigos, de a 1000 (el máximo por consulta)
+  const codes: unknown[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await serviceClient
+      .from('qr_redirects')
+      .select('code, business_name, google_url, activated, scan_count, created_at, activated_at, client_id, notes, buyer_name, buyer_phone, owner_id, label')
+      .order('created_at', { ascending: false })
+      .order('code')
+      .range(from, from + 999)
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    codes.push(...(data ?? []))
+    if ((data?.length ?? 0) < 1000) break
+  }
 
-  return NextResponse.json({ codes: data ?? [] })
+  return NextResponse.json({ codes })
 }

@@ -130,6 +130,8 @@ export default function RoiCalculator({ mode = 'full', initial, cta, stacked = f
   )
 
   const wins = r.net > 0
+  // Sin estos dos datos no hay nada que calcular
+  const missing = !ticket || !visitsPerDay
   const rewardLine = rewards.length === 1
     ? rewards[0].name
     : `${rewards.length} premios (${rewards.map(x => x.name).join(', ')})`
@@ -163,13 +165,13 @@ export default function RoiCalculator({ mode = 'full', initial, cta, stacked = f
 
         <div>
           <Q hint="Lo que paga en promedio cada vez que viene.">¿Cuánto gasta un cliente por visita?</Q>
-          <NumField label="Gasto por visita" money value={ticket} onChange={setTicket} />
+          <NumField label="Gasto por visita" money value={ticket} onChange={setTicket} max={10_000_000} />
         </div>
 
         <div className={full ? 'grid grid-cols-2 gap-3' : ''}>
           <div>
             <Q>¿Cuántos clientes atendés por día?</Q>
-            <NumField label="Clientes por día" value={visitsPerDay} onChange={setVisitsPerDay} suffix="por día" />
+            <NumField label="Clientes por día" value={visitsPerDay} onChange={setVisitsPerDay} suffix="por día" max={5_000} />
           </div>
           {full && (
             <div>
@@ -265,7 +267,11 @@ export default function RoiCalculator({ mode = 'full', initial, cta, stacked = f
             Con {full ? `${rewards.length > 1 ? 'tus premios' : 'tu premio'}` : `una tarjeta de ${goal} sellos`}: <span className="font-semibold">{rewardLine}</span>
           </p>
 
-          {wins ? (
+          {missing ? (
+            <p className="rounded-2xl bg-white dark:bg-gray-800 border border-zinc-200 dark:border-gray-700 p-4 text-sm text-zinc-600 dark:text-gray-300">
+              Completá cuánto gasta un cliente y cuántos atendés por día para ver el resultado.
+            </p>
+          ) : wins ? (
             <>
               <p className="text-sm font-semibold text-zinc-700 dark:text-gray-200">Cada mes te queda de ganancia extra:</p>
               <p className="text-4xl sm:text-5xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight my-1">{fmtARS(r.net)}</p>
@@ -293,8 +299,8 @@ export default function RoiCalculator({ mode = 'full', initial, cta, stacked = f
             </div>
           )}
 
-          <div className="mt-4 space-y-2 text-sm">
-            <Row label={`Vuelven ${Math.round(r.extraVisits).toLocaleString('es-AR')} veces más por mes`} value={`+${fmtARS(r.extraRevenue)}`} sub="lo que cobrás de más" />
+          {!missing && <div className="mt-4 space-y-2 text-sm">
+            <Row label={`${Math.round(r.extraVisits).toLocaleString('es-AR')} visitas más por mes`} value={`+${fmtARS(r.extraRevenue)}`} sub="lo que cobrás de más" />
             <Row label="De eso te queda de ganancia" value={`+${fmtARS(r.extraProfit)}`} />
             <Row label="Premios que regalás" value={`−${fmtARS(r.rewardCost)}`} negative />
             <Row label="Plan de Calificar" value={`−${fmtARS(r.planPrice)}`} negative />
@@ -302,16 +308,16 @@ export default function RoiCalculator({ mode = 'full', initial, cta, stacked = f
               <Row label="Te queda por mes" value={fmtARS(r.net)} strong good={wins} />
             </div>
             {wins && <Row label="En un año" value={fmtARS(r.net12)} strong good />}
-          </div>
+          </div>}
 
-          {r.breakEvenExtraVisits !== null && (
+          {!missing && r.breakEvenExtraVisits !== null && (
             <p className="mt-4 text-xs text-zinc-600 dark:text-gray-300 leading-snug">
               Para empezar a ganar necesitás que vuelvan <b>{Math.ceil(r.breakEvenExtraVisits).toLocaleString('es-AR')} visitas más por mes</b>
               {r.breakEvenLift !== null && <> (un {Math.ceil(r.breakEvenLift)}% más)</>}.
             </p>
           )}
 
-          {full && <Track r={r} />}
+          {full && !missing && <Track r={r} />}
 
           <p className="mt-4 text-[11px] text-zinc-400 dark:text-gray-500 leading-snug">
             Es una estimación con los números que cargaste, no una promesa. Suponemos un sello por visita y que cada premio te cuesta lo que ponés.
