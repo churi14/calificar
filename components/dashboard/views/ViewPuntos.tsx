@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { useTill } from '@/components/dashboard/till'
+import PointsExtras from '@/components/dashboard/PointsExtras'
 import { InstallAppButton } from '@/components/negocio/InstallApp'
 import { fmtARS } from '@/lib/plans'
 import {
-  DEFAULT_POINTS_RULES, cashbackPercent, cleanDni, computeSale, earnedPoints, isValidDni, pesosAvailable,
+  DEFAULT_POINTS_RULES, cashbackPercent, cleanDni, computeSale, doubled, earnedPoints, isValidDni, pesosAvailable,
   type PointsRules,
 } from '@/lib/points'
 import { birthDateFrom, birthdayLabel, daysUntilBirthday } from '@/lib/birthdays'
@@ -77,6 +78,8 @@ export default function ViewPuntos({
   const [done, setDone] = useState<SaleDone | null>(null)
   const [error, setError] = useState('')
 
+  // Día de puntos dobles: solo cambia cuánto suma la compra
+  const [doubleToday, setDoubleToday] = useState(false)
   const [movements, setMovements] = useState<Movement[]>([])
   const [copied, setCopied] = useState(false)
   const [zoom, setZoom] = useState(false)
@@ -102,6 +105,7 @@ export default function ViewPuntos({
       .then(r => r.json())
       .then(d => {
         if (d.rules) applyRules(d.rules)
+ setDoubleToday(!!d.double_today)
         setAvailable(d.available !== false)
         setPlanOk(d.plan_ok !== false)
         setLoaded(true)
@@ -199,7 +203,7 @@ export default function ViewPuntos({
   // El descuento nunca supera el total; mientras no haya total se muestra todo lo que tiene disponible
   const maxDiscount = hasTotal ? Math.min(availablePesos, Math.floor(totalNum)) : availablePesos
   const discount = mode === 'all' ? maxDiscount : mode === 'custom' ? Math.floor(Number(custom) || 0) : 0
-  const preview = customer && total ? computeSale({ total: totalNum, discount, balance, rules }) : null
+  const preview = customer && total ? computeSale({ total: totalNum, discount, balance, rules: doubled(rules, doubleToday) }) : null
 
   /** Guarda la compra. Si falla, deja al cliente en pantalla para reintentar */
   async function sendSale(who: Customer, amount: number, off: number) {
@@ -410,7 +414,7 @@ export default function ViewPuntos({
                     {registering
                       ? 'Guardando…'
                       : Number(total.replace(',', '.')) > 0
-                        ? `Registrar y sumar ${pts(earnedPoints(withOff(Number(total.replace(',', '.'))), rules))}`
+                        ? `Registrar y sumar ${pts(earnedPoints(withOff(Number(total.replace(',', '.'))), doubled(rules, doubleToday)))}`
                         : 'Registrar'}
                   </button>
                   <button type="button" onClick={resetSale} className="mt-2 w-full py-2 text-xs font-semibold text-zinc-500 hover:text-zinc-700">
@@ -670,7 +674,13 @@ export default function ViewPuntos({
           />
         </div>
       )}
-      {till?.Extras && <till.Extras />}
+      {canConfigure && (
+        <PointsExtras
+          programId={selectedProgram} accessToken={accessToken}
+          onDoubleChange={() => fetch(`/api/fidelizacion/points/settings?program_id=${selectedProgram}`, { headers: authHeaders })
+            .then(r => r.json()).then(d => setDoubleToday(!!d.double_today)).catch(() => {})}
+        />
+      )}
 
       {/* QR ampliado */}
       {zoom && (

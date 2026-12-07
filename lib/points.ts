@@ -43,6 +43,9 @@ export const cleanDni = (v: unknown) => String(v ?? '').replace(/\D/g, '')
 /** DNI argentino: 7 u 8 dígitos */
 export const isValidDni = (dni: string) => /^\d{7,8}$/.test(dni)
 
+/** En un día de puntos dobles cada tramo suma el doble; el canje no cambia */
+export const doubled = (r: PointsRules, on: boolean): PointsRules => on ? { ...r, pointsPerStep: r.pointsPerStep * 2 } : r
+
 /** Puntos que suma un pago */
 export function earnedPoints(amountPaid: number, r: PointsRules): number {
   if (!(amountPaid > 0)) return 0

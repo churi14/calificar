@@ -11,8 +11,8 @@ import { createClient } from '@supabase/supabase-js'
 import { verifyProgramMember } from '@/lib/business-auth'
 import { programCan, planRequiredBody } from '@/lib/program-plan'
 import { resolveBranchId } from '@/lib/branches'
-import { computeSale, pesosAvailable } from '@/lib/points'
-import { getPointsRules } from '@/lib/points-server'
+import { computeSale, doubled, pesosAvailable } from '@/lib/points'
+import { getPointsRules, isDoubleToday } from '@/lib/points-server'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
     .maybeSingle()
   if (!card) return NextResponse.json({ error: 'Cliente no encontrado.' }, { status: 404 })
 
-  const sale = computeSale({ total, discount, balance: Number(card.points ?? 0), rules })
+  const sale = computeSale({ total, discount, balance: Number(card.points ?? 0), rules: doubled(rules, await isDoubleToday(programId)) })
   if (!sale.ok) return NextResponse.json({ error: sale.error }, { status: 400 })
 
   // Un solo paso en la base: si entre que se buscó al cliente y se confirmó otro gastó los puntos, no pasa

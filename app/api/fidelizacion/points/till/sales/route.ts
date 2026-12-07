@@ -7,8 +7,8 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { db, fail, tillAccess } from '@/lib/till-server'
-import { getPointsRules } from '@/lib/points-server'
-import { computeSale, pesosAvailable } from '@/lib/points'
+import { getPointsRules, isDoubleToday } from '@/lib/points-server'
+import { computeSale, doubled, pesosAvailable } from '@/lib/points'
 import { METHOD_KEYS, SALE_OFFS, isPromo, lineTotal, type Item } from '@/lib/till'
 
 export async function GET(req: NextRequest) {
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     if (rules.enabled) {
       const balance = Number(data.points ?? 0)
       const discount = body.use_points ? Math.min(pesosAvailable(balance, rules), total) : 0
-      const result = computeSale({ total, discount, balance, rules })
+      const result = computeSale({ total, discount, balance, rules: doubled(rules, await isDoubleToday(a.programId)) })
       if (!result.ok) return fail(result.error)
       points = result
     }

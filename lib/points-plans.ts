@@ -32,6 +32,8 @@ export const POINTS_PLANS: { id: PointsPlanId; name: string; desc: string; featu
       'Hasta 3 locales con sus clientes separados',
       'Los puntos se suman y se usan en cualquiera',
       'Cada empleado con su usuario',
+      'Puntos dobles los días que elijas',
+      'Reportes y aviso de quién dejó de venir',
     ],
   },
   {
@@ -52,6 +54,7 @@ export function canUseFor(programType: string | null | undefined, plan: string |
   if (programType !== 'points') return canUse(plan, feature)
   if (feature === 'points' || feature === 'export' || feature === 'birthday') return true
   if (feature === 'team') return ['pro', 'ultimate', 'gifted', 'trial'].includes((plan ?? 'trial').toLowerCase())
+  if (feature === 'points_extras') return ['pro', 'ultimate', 'gifted', 'trial'].includes((plan ?? 'trial').toLowerCase())
   if (feature === 'till') return ['ultimate', 'gifted', 'trial'].includes((plan ?? 'trial').toLowerCase())
   return false
 }

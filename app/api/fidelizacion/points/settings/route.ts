@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifyProgramMember, verifyProgramOwner } from '@/lib/business-auth'
 import { programCan, planRequiredBody } from '@/lib/program-plan'
-import { getPointsRules } from '@/lib/points-server'
+import { getPointsRules, isDoubleToday } from '@/lib/points-server'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   if (!access) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { rules, available } = await getPointsRules(programId)
-  return NextResponse.json({ rules, available, plan_ok: await programCan(programId, 'points') })
+  return NextResponse.json({ rules, available, plan_ok: await programCan(programId, 'points'), double_today: await isDoubleToday(programId) })
 }
 
 /** Entero positivo dentro de un rango razonable, o null si no sirve */

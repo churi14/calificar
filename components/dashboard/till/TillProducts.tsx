@@ -3,7 +3,7 @@
 /** Lista de productos de la caja: alta, importación, precios y descuentos. */
 import { useState } from 'react'
 import { PROMOS, type Product, type Promo } from '@/lib/till'
-import type { TillBoxProps } from '@/components/dashboard/till-context'
+import type { TillBoxProps } from './types'
 import { call, tillChanged, useProducts } from './shared'
 
 const card = 'rounded-2xl border border-zinc-200 bg-white p-5'

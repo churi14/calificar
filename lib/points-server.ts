@@ -3,6 +3,7 @@
  * Si la migración points_program.sql no se corrió, las reglas vuelven apagadas y nada se rompe.
  */
 import { createClient } from '@supabase/supabase-js'
+import { programCan } from '@/lib/program-plan'
 import { DEFAULT_POINTS_RULES, cleanDni, isValidDni, rulesFromRow, type PointsRules } from '@/lib/points'
 
 const admin = createClient(
@@ -138,4 +139,18 @@ export async function registerPointsCustomer(programId: string, input: {
     .single()
   if (error || !card) return { ok: false, status: 500, error: 'No se pudo registrar el cliente.' }
   return { ok: true, customer: toCustomer(card), already: false }
+}
+
+/** Días de puntos dobles (0 = domingo). `available` es false si falta correr points_double_days.sql */
+export async function getDoubleDays(programId: string): Promise<{ days: number[]; available: boolean }> {
+  const { data, error } = await admin.from('loyalty_programs').select('points_double_days').eq('id', programId).maybeSingle()
+  if (error) return { days: [], available: false }
+  return { days: ((data as { points_double_days?: number[] } | null)?.points_double_days ?? []).map(Number), available: true }
+}
+
+/** ¿Hoy (hora argentina) corresponde sumar doble? */
+export async function isDoubleToday(programId: string): Promise<boolean> {
+  const { days } = await getDoubleDays(programId)
+  if (!days.includes(new Date(Date.now() - 3 * 3_600_000).getUTCDay())) return false
+  return programCan(programId, 'points_extras')
 }

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fmtARS } from '@/lib/plans'
 import { METHODS, METHOD_KEYS, type Expense, type Sale } from '@/lib/till'
-import type { TillBoxProps } from '@/components/dashboard/till-context'
+import type { TillBoxProps } from './types'
 import { call, digits, input, tillChanged, useReload } from './shared'
 
 export default function TillRecords({ programId, accessToken, branchId, local, isOwner, onSale }: TillBoxProps) {

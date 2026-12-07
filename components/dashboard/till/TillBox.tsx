@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { fmtARS } from '@/lib/plans'
 import { DEFAULT_POINTS_RULES, cleanDni, computeSale, isValidDni, pesosAvailable } from '@/lib/points'
 import { METHODS, METHOD_KEYS, lineTotal, type Item, type Method, type Product } from '@/lib/till'
-import type { TillBoxProps } from '@/components/dashboard/till-context'
+import type { TillBoxProps } from './types'
 import { call, digits, input, primary, tillChanged, useProducts } from './shared'
 
 type Client = { id: string; name: string; points: number }
