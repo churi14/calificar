@@ -53,6 +53,30 @@ export default function ViewClientes({
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null)
   const [deleting,      setDeleting]      = useState(false)
 
+  // ── Corregir datos o sellos de un cliente (solo el dueño) ──
+  const canEdit = (program?.role ?? 'owner') === 'owner'
+  const [editing,   setEditing]   = useState<{ id: string; name: string; phone: string; dni: string; stamps: number } | null>(null)
+  const [editError, setEditError] = useState('')
+  const [editSaving, setEditSaving] = useState(false)
+
+  async function saveClient(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editing) return
+    setEditSaving(true)
+    setEditError('')
+    try {
+      const res = await fetch('/api/fidelizacion/admin/clients', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({ card_id: editing.id, name: editing.name, phone: editing.phone, dni: editing.dni, stamps: editing.stamps }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) setEditError(data.error ?? 'No se pudo guardar.')
+      else { setEditing(null); onClientAdded?.() }
+    } catch { setEditError('Sin conexión. Probá de nuevo.') }
+    setEditSaving(false)
+  }
+
   useEffect(() => { if (initialSearch?.n) setSearch(initialSearch.q) }, [initialSearch?.n]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Agregar un cliente a mano ──
@@ -340,6 +364,13 @@ export default function ViewClientes({
                               Sello por reseña
                             </button>
                           )}
+                          {canEdit && (
+                            <button
+                              onClick={() => { setEditError(''); setEditing({ id: c.id, name: c.name, phone: c.phone ?? '', dni: c.dni ?? '', stamps: c.stamps }) }}
+                              className="text-xs text-zinc-500 hover:text-zinc-800 px-2 py-1 rounded-lg font-semibold transition-colors hover:bg-zinc-100 dark:hover:bg-gray-800">
+                              Editar
+                            </button>
+                          )}
                           <button
                             onClick={() => setDeleteConfirm({ id: c.id, name: c.name })}
                             className="text-xs text-red-400 hover:text-red-600 px-2 py-1 rounded-lg font-semibold transition-colors hover:bg-red-50 dark:hover:bg-red-950">
@@ -354,6 +385,35 @@ export default function ViewClientes({
             )}
           </div>
         </>
+      )}
+
+      {/* Editar cliente */}
+      {editing && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+          <form onSubmit={saveClient} className="bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-3">
+            <h2 className="text-lg font-extrabold text-zinc-900 dark:text-white">Editar cliente</h2>
+            {([['name', 'Nombre', 'text'], ['phone', 'Celular', 'tel'], ['dni', 'DNI (opcional)', 'numeric']] as const).map(([field, label, mode]) => (
+              <label key={field} className="block text-xs font-semibold text-zinc-500">
+                {label}
+                <input inputMode={mode} value={editing[field]} onChange={e => setEditing({ ...editing, [field]: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-zinc-200 dark:border-gray-700 bg-white dark:bg-gray-950 px-3 py-2.5 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-violet-500" />
+              </label>
+            ))}
+            <div className="flex items-center justify-between text-xs font-semibold text-zinc-500">
+              Sellos
+              <div className="flex items-center gap-3">
+                <button type="button" aria-label="Quitar un sello" onClick={() => setEditing({ ...editing, stamps: Math.max(0, editing.stamps - 1) })} className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-gray-700 text-lg text-zinc-700 dark:text-gray-200">−</button>
+                <span className="w-6 text-center text-lg font-extrabold text-zinc-900 dark:text-white tabular-nums">{editing.stamps}</span>
+                <button type="button" aria-label="Sumar un sello" onClick={() => setEditing({ ...editing, stamps: Math.min((program?.stamps_goal ?? 10) - 1, editing.stamps + 1) })} className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-gray-700 text-lg text-zinc-700 dark:text-gray-200">+</button>
+              </div>
+            </div>
+            {editError && <p role="alert" className="text-sm text-red-500">{editError}</p>}
+            <div className="flex gap-3 pt-1">
+              <button type="button" onClick={() => setEditing(null)} disabled={editSaving} className="flex-1 border border-zinc-200 dark:border-gray-700 text-zinc-600 dark:text-gray-300 font-semibold py-2.5 rounded-xl text-sm">Cancelar</button>
+              <button type="submit" disabled={editSaving} className="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-semibold py-2.5 rounded-xl text-sm disabled:opacity-50">{editSaving ? 'Guardando…' : 'Guardar'}</button>
+            </div>
+          </form>
+        </div>
       )}
 
       {/* Modal confirmar eliminar */}
